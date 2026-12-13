@@ -1,0 +1,226 @@
+{
+  "components": {
+    "playlist": {
+      "id": "playlist",
+      "path": "../packages/mf-playlist/src/Playlist.stories.jsx",
+      "name": "Playlist",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Playlist",
+        "exportName": "default",
+        "filePath": "../packages/mf-playlist/src/Playlist.jsx",
+        "props": {
+          "playlist": {
+            "name": "playlist",
+            "required": true,
+            "type": {
+              "name": "any"
+            },
+            "description": "",
+            "defaultValue": null
+          },
+          "currentIndex": {
+            "name": "currentIndex",
+            "required": true,
+            "type": {
+              "name": "any"
+            },
+            "description": "",
+            "defaultValue": null
+          },
+          "onReorder": {
+            "name": "onReorder",
+            "required": true,
+            "type": {
+              "name": "any"
+            },
+            "description": "",
+            "defaultValue": null
+          },
+          "onSelect": {
+            "name": "onSelect",
+            "required": true,
+            "type": {
+              "name": "any"
+            },
+            "description": "",
+            "defaultValue": null
+          },
+          "onRemove": {
+            "name": "onRemove",
+            "required": true,
+            "type": {
+              "name": "any"
+            },
+            "description": "",
+            "defaultValue": null
+          },
+          "onAddFiles": {
+            "name": "onAddFiles",
+            "required": true,
+            "type": {
+              "name": "any"
+            },
+            "description": "",
+            "defaultValue": null
+          },
+          "onAddFolder": {
+            "name": "onAddFolder",
+            "required": true,
+            "type": {
+              "name": "any"
+            },
+            "description": "",
+            "defaultValue": null
+          },
+          "shuffle": {
+            "name": "shuffle",
+            "required": true,
+            "type": {
+              "name": "any"
+            },
+            "description": "",
+            "defaultValue": null
+          },
+          "onShuffle": {
+            "name": "onShuffle",
+            "required": true,
+            "type": {
+              "name": "any"
+            },
+            "description": "",
+            "defaultValue": null
+          }
+        }
+      },
+      "argTypes": {
+        "playlist": {
+          "name": "playlist",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "any"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            }
+          }
+        },
+        "currentIndex": {
+          "name": "currentIndex",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "any"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            }
+          }
+        },
+        "onReorder": {
+          "name": "onReorder",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "any"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            }
+          }
+        },
+        "onSelect": {
+          "name": "onSelect",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "any"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            }
+          }
+        },
+        "onRemove": {
+          "name": "onRemove",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "any"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            }
+          }
+        },
+        "onAddFiles": {
+          "name": "onAddFiles",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "any"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            }
+          }
+        },
+        "onAddFolder": {
+          "name": "onAddFolder",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "any"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            }
+          }
+        },
+        "shuffle": {
+          "name": "shuffle",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "any"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            }
+          }
+        },
+        "onShuffle": {
+          "name": "onShuffle",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "any"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            }
+          }
+        }
+      }
+    }
+  }
+}

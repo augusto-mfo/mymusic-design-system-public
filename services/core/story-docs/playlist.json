@@ -1,0 +1,37 @@
+{
+  "components": {
+    "playlist": {
+      "id": "playlist",
+      "name": "Playlist",
+      "path": "../packages/mf-playlist/src/Playlist.stories.jsx",
+      "import": "import { Playlist } from '@mymusic/mf-playlist';",
+      "stories": {
+        "playlist--story-01": {
+          "id": "playlist--story-01",
+          "name": "With tracks",
+          "snippet": "const Story01 = () => (\n    <PlaylistWrapper\n        label=\"8 tracks — track 3 playing\"\n        initialTracks={SAMPLE_TRACKS}\n        initialIndex={2}\n    />\n);",
+          "template": [
+            "const Story01 = () => (\n    <PlaylistWrapper\n        label=\"8 tracks — track 3 playing\"\n        initialTracks={SAMPLE_TRACKS}\n        initialIndex={2}\n    />\n);"
+          ]
+        },
+        "playlist--story-02": {
+          "id": "playlist--story-02",
+          "name": "Empty",
+          "snippet": "const Story02 = () => (\n    <PlaylistWrapper\n        label=\"Empty playlist\"\n        initialTracks={[]}\n    />\n);",
+          "template": [
+            "const Story02 = () => (\n    <PlaylistWrapper\n        label=\"Empty playlist\"\n        initialTracks={[]}\n    />\n);"
+          ]
+        },
+        "playlist--story-03": {
+          "id": "playlist--story-03",
+          "name": "Shuffle on",
+          "snippet": "const Story03 = () => (\n    <PlaylistWrapper\n        label=\"Shuffle enabled — track 5 playing\"\n        initialTracks={SAMPLE_TRACKS}\n        initialIndex={4}\n        initialShuffle={true}\n    />\n);",
+          "template": [
+            "const Story03 = () => (\n    <PlaylistWrapper\n        label=\"Shuffle enabled — track 5 playing\"\n        initialTracks={SAMPLE_TRACKS}\n        initialIndex={4}\n        initialShuffle={true}\n    />\n);"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

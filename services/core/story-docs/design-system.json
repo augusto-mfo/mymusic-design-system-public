@@ -1,0 +1,30 @@
+{
+  "components": {
+    "design-system": {
+      "id": "design-system",
+      "name": "DesignSystem",
+      "path": "../packages/design-system/src/DesignSystem.stories.jsx",
+      "import": "import { Button, SmallButton, ThemeSwitcher } from '@mymusic/design-system/components';\nimport { DeleteIcon, PauseIcon, PlayIcon, ShuffleIcon, StopIcon, UploadIcon } from '@mymusic/design-system/icons';",
+      "stories": {
+        "design-system--story-01": {
+          "id": "design-system--story-01",
+          "name": "All tokens",
+          "snippet": "const Story01 = () => {\n    return <DesignSystemPage />;\n};",
+          "template": [
+            "const Story01 = () => {\n    return <DesignSystemPage",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;\n};"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

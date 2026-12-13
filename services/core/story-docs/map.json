@@ -1,0 +1,37 @@
+{
+  "components": {
+    "map": {
+      "id": "map",
+      "name": "Map",
+      "path": "../packages/mf-map/src/Map.stories.jsx",
+      "import": "import { MapShell } from '@mymusic/mf-map';",
+      "stories": {
+        "map--story-01": {
+          "id": "map--story-01",
+          "name": "01 — Error / GPS denied",
+          "snippet": "const Story01 = () => { installGeoMock({ mode: \"denied\" }); return <ErrorStory />; };",
+          "template": [
+            "const Story01 = () => { installGeoMock({ mode: \"denied\" }); return <ErrorStory />; };"
+          ]
+        },
+        "map--story-02": {
+          "id": "map--story-02",
+          "name": "02 — Idle & Checkpoints",
+          "snippet": "const Story02 = () => { installGeoMock({ mode: \"ok\" }); return <IdleStory />; };",
+          "template": [
+            "const Story02 = () => { installGeoMock({ mode: \"ok\" }); return <IdleStory />; };"
+          ]
+        },
+        "map--story-03": {
+          "id": "map--story-03",
+          "name": "03 — Tracking",
+          "snippet": "const Story03 = () => <TrackingStory />;",
+          "template": [
+            "const Story03 = () => <TrackingStory />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

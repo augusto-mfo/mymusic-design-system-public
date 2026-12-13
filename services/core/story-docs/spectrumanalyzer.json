@@ -1,0 +1,21 @@
+{
+  "components": {
+    "spectrumanalyzer": {
+      "id": "spectrumanalyzer",
+      "name": "SpectrumAnalyzer",
+      "path": "../packages/mf-visualizer/src/SpectrumAnalyzer.stories.jsx",
+      "import": "import { SpectrumAnalyzer } from '@mymusic/mf-visualizer';",
+      "stories": {
+        "spectrumanalyzer--story-01": {
+          "id": "spectrumanalyzer--story-01",
+          "name": "All modes",
+          "snippet": "const Story01 = () => (\n    <div>\n        {[\n            { mode: \"bars\",       analyser: analyserU,      label: \"bars\" },\n            { mode: \"peaks\",      analyser: analyserU,      label: \"peaks\" },\n            { mode: \"bars\",       analyser: analyserFlat,   label: \"bars — flat shelf\" },\n            { mode: \"osc-line\",   analyser: analyserSine,   label: \"osc-line\" },\n            { mode: \"osc-filled\", analyser: analyserSine,   label: \"osc-filled\" },\n            { mode: \"bars\",       analyser: analyserSilent, label: \"silent\" },\n        ].map(({ mode, analyser, label }) => (\n            <VizWrapper key={label} label={label} analyser={analyser} mode={mode} />\n        ))}\n    </div>\n);",
+          "template": [
+            "const Story01 = () => (\n    <div>\n        {[\n            { mode: \"bars\",       analyser: analyserU,      label: \"bars\" },\n            { mode: \"peaks\",      analyser: analyserU,      label: \"peaks\" },\n            { mode: \"bars\",       analyser: analyserFlat,   label: \"bars — flat shelf\" },\n            { mode: \"osc-line\",   analyser: analyserSine,   label: \"osc-line\" },\n            { mode: \"osc-filled\", analyser: analyserSine,   label: \"osc-filled\" },\n            { mode: \"bars\",       analyser: analyserSilent, label: \"silent\" },\n        ].map(({ mode, analyser, label }) => (\n            <VizWrapper key={label} label={label} analyser={analyser} mode={mode} />\n        ))}\n    </div>\n);"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

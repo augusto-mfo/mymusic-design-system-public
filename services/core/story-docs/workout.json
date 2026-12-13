@@ -1,0 +1,45 @@
+{
+  "components": {
+    "workout": {
+      "id": "workout",
+      "name": "Workout",
+      "path": "../packages/mf-workout/src/Workout.stories.jsx",
+      "import": "import { ActiveWorkout, PlanEditor, PlanList } from '@mymusic/mf-workout';",
+      "stories": {
+        "workout--story-01": {
+          "id": "workout--story-01",
+          "name": "Plan List",
+          "snippet": "const Story01 = () => <PlanListWrapper />;",
+          "template": [
+            "const Story01 = () => <PlanListWrapper />;"
+          ]
+        },
+        "workout--story-02": {
+          "id": "workout--story-02",
+          "name": "Active Workout",
+          "snippet": "const Story02 = () => <ActiveWorkoutWrapper />;",
+          "template": [
+            "const Story02 = () => <ActiveWorkoutWrapper />;"
+          ]
+        },
+        "workout--story-03": {
+          "id": "workout--story-03",
+          "name": "Plan Editor — Edit",
+          "snippet": "const Story03 = () => <PlanEditorWrapper plan={SAMPLE_PLANS[0]} label=\"Edit existing plan\" />;",
+          "template": [
+            "const Story03 = () => <PlanEditorWrapper plan={SAMPLE_PLANS[0]} label=\"Edit existing plan\" />;"
+          ]
+        },
+        "workout--story-04": {
+          "id": "workout--story-04",
+          "name": "Plan Editor — New",
+          "snippet": "const Story04 = () => <PlanEditorWrapper plan={null} label=\"New plan (blank)\" />;",
+          "template": [
+            "const Story04 = () => <PlanEditorWrapper plan={null} label=\"New plan (blank)\" />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,17 @@
+{
+  "components": {
+    "spectrumanalyzer": {
+      "id": "spectrumanalyzer",
+      "path": "../packages/mf-visualizer/src/SpectrumAnalyzer.stories.jsx",
+      "name": "SpectrumAnalyzer",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "SpectrumAnalyzer",
+        "exportName": "default",
+        "filePath": "../packages/mf-visualizer/src/SpectrumAnalyzer.jsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

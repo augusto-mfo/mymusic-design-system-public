@@ -1,0 +1,3414 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Components Manifest</title>
+  <style>
+      :root {
+          --bg: #0b0c10;
+          --panel: #121318;
+          --muted: #9aa0a6;
+          --fg: #e8eaed;
+          --ok: #22c55e;
+          --info: #1e88e5;
+          --err: #c62828;
+          --ok-bg: #0c1a13;
+          --info-bg: #0c1624;
+          --err-bg: #1a0e0e;
+          --chip: #1f2330;
+          --border: #2b2f3a;
+          --link: #8ab4f8;
+          --active-ring: 1px; /* 1px active ring for pills and toggles */
+      }
+
+      * {
+          box-sizing: border-box;
+      }
+
+      html,
+      body {
+          margin: 0;
+          background: var(--bg);
+          color: var(--fg);
+          font: 14px/1.5 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Ubuntu,
+          Cantarell,
+          'Helvetica Neue',
+          Arial,
+          'Noto Sans';
+      }
+
+      .wrap {
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 16px 20px;
+      }
+
+      header {
+          position: sticky;
+          top: 0;
+          backdrop-filter: blur(6px);
+          background: color-mix(in srgb, var(--bg) 84%, transparent);
+          border-bottom: 1px solid var(--border);
+          z-index: 10;
+      }
+
+      h1 {
+          font-size: 20px;
+          margin: 0 0 6px;
+      }
+
+      .summary {
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+          align-items: center;
+      }
+
+      /* Top filter pills */
+      .filter-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          border: 1px solid var(--border);
+          border-radius: 999px;
+          background: var(--panel);
+          text-decoration: none;
+          cursor: pointer;
+          user-select: none;
+          color: var(--fg);
+      }
+
+      .filter-pill.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: color-mix(in srgb, var(--ok) 18%, #000);
+      }
+
+      .filter-pill.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+      }
+
+      .filter-pill.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+      }
+
+      .filter-pill.all {
+          color: #d7dbe0;
+          border-color: var(--border);
+          background: var(--panel);
+      }
+
+      .filter-pill[aria-disabled='true'] {
+          cursor: default;
+          text-decoration: none;
+      }
+
+      .filter-pill:focus,
+      .filter-pill:active {
+          outline: none;
+          box-shadow: none;
+      }
+
+      /* Selected top pill ring via :target */
+      #filter-all:target ~ header .filter-pill[data-k='all'],
+      #filter-errors:target ~ header .filter-pill[data-k='errors'],
+      #filter-infos:target ~ header .filter-pill[data-k='infos'],
+      #filter-story-errors:target ~ header .filter-pill[data-k='story-errors'],
+      #filter-story-warnings:target ~ header .filter-pill[data-k='story-warnings'],
+      #filter-no-api:target ~ header .filter-pill[data-k='no-api'],
+      #filter-doc-errors:target ~ header .filter-pill[data-k='docs'],
+      #filter-docs:target ~ header .filter-pill[data-k='docs'] {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Hidden targets for filtering */
+      #filter-all,
+      #filter-errors,
+      #filter-infos,
+      #filter-story-errors,
+      #filter-story-warnings,
+      #filter-no-api,
+      #filter-doc-errors,
+      #filter-docs {
+          display: none;
+      }
+
+      main {
+          padding: 36px 0 40px;
+      }
+
+      .grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 18px;
+      }
+
+      /* one card per row */
+
+      .card {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          /* Keep a deep-linked card clear of the sticky header when scrolled into view */
+          scroll-margin-top: 110px;
+      }
+
+      /* Highlight the card deep-linked via components.html#<manifest-id> */
+      .card:target {
+          box-shadow: 0 0 0 2px var(--info);
+          border-color: var(--info);
+      }
+
+      .head {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+      }
+
+      .title {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+      }
+
+      .title h2 {
+          font-size: 16px;
+          margin: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .meta {
+          font-size: 12px;
+          color: var(--muted);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .kv {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+      }
+
+      .chip {
+          font-size: 12px;
+          padding: 4px 8px;
+          border-radius: 999px;
+          background: var(--chip);
+          border: 1px solid var(--border);
+      }
+
+      .hint {
+          color: var(--muted);
+          font-size: 12px;
+      }
+
+      .badges {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      /* Per-card badges: labels become toggles when clickable */
+      .badge {
+          font-size: 12px;
+          padding: 3px 8px;
+          border-radius: 999px;
+          border: 1px solid var(--border);
+          background: var(--chip);
+          color: #d7dbe0;
+      }
+
+      .badge.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+      }
+
+      .badge.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+      }
+
+      .badge.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .snippet-warning {
+          margin-top: 8px;
+          padding: 8px 10px;
+          border-radius: 8px;
+          border: 1px solid color-mix(in srgb, var(--info) 45%, var(--border));
+          background: var(--info-bg);
+          color: #b3d9ff;
+          font-size: 12px;
+      }
+
+      .as-toggle {
+          cursor: pointer;
+      }
+
+      /* 1px ring on active toggle */
+      .tg-err:checked + label.as-toggle,
+      .tg-info:checked + label.as-toggle,
+      .tg-stories:checked + label.as-toggle,
+      .tg-docs:checked + label.as-toggle,
+      .tg-subcomponents:checked + label.as-toggle,
+      .tg-content:checked + label.as-toggle,
+      .tg-props:checked + label.as-toggle {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Panels: hidden by default, shown when respective toggle checked */
+      .panels {
+          display: grid;
+          gap: 10px;
+      }
+
+      .panel {
+          display: none;
+      }
+
+      .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+
+      .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-props:checked ~ .panels .panel-props {
+          display: grid;
+      }
+
+      /* Colored notes for API error + info */
+      .note {
+          padding: 12px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+      }
+
+      .note.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+          color: #ffd1d4;
+      }
+
+      .note.info {
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+          color: #d6e8ff;
+      }
+
+      .note.ok {
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: var(--ok-bg);
+          color: var(--fg);
+      }
+
+      .note-title {
+          font-weight: 600;
+          margin-bottom: 6px;
+      }
+
+      .note-body {
+          white-space: normal;
+      }
+
+      /* Story error cards */
+      .ex {
+          padding: 10px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          background: #0f131b;
+      }
+
+      .ex.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          display: inline-block;
+      }
+
+      .dot-ok {
+          background: var(--ok);
+      }
+
+      .dot-err {
+          background: var(--err);
+      }
+
+      .ex-name {
+          font-weight: 600;
+      }
+
+      /* Error groups (visible in errors filter) */
+      .error-groups {
+          display: none;
+          margin-bottom: 16px;
+      }
+
+      .group {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          overflow: hidden;
+      }
+
+      .group + .group {
+          margin-top: 12px;
+      }
+
+      .group-header {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px 14px;
+          cursor: pointer;
+          border-bottom: 1px solid var(--border);
+      }
+
+      .group-header:hover {
+          background: #141722;
+      }
+
+      .group-title {
+          font-weight: 600;
+          flex: 1;
+      }
+
+      .group-count {
+          font-size: 12px;
+          color: var(--muted);
+      }
+
+      .group-cards {
+          display: none;
+          padding: 12px;
+      }
+
+      .group .card {
+          margin: 12px 0;
+      }
+
+      .group .card:first-child {
+          margin-top: 0;
+      }
+
+      .group .card:last-child {
+          margin-bottom: 0;
+      }
+
+      /* caret rotation */
+      .group-tg:checked + label .caret {
+          transform: rotate(90deg);
+      }
+
+      .caret {
+          transition: transform 0.15s ease;
+      }
+
+      /* toggle body */
+      .group-tg:checked ~ .group-cards {
+          display: block;
+      }
+
+      /* CSS-only filtering of cards via top pills */
+      #filter-errors:target ~ main .card:not(.has-error):not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-infos:target ~ main .card:not(.has-info) {
+          display: none;
+      }
+
+      #filter-story-errors:target ~ main .card:not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-story-warnings:target ~ main .card:not(.has-story-warning) {
+          display: none;
+      }
+
+      #filter-no-api:target ~ main .card:not(.missing-api) {
+          display: none;
+      }
+
+      #filter-doc-errors:target ~ main .card:not(.has-doc-error) {
+          display: none;
+      }
+
+      #filter-docs:target ~ main .card:has(> .tg-docs),
+      #filter-docs:target ~ main .card.is-doc {
+          display: block;
+      }
+
+      #filter-docs:target ~ main .card:not(:has(> .tg-docs)):not(.is-doc) {
+          display: none;
+      }
+
+      #filter-all:target ~ main .card {
+          display: block;
+      }
+
+      /* In errors view, hide standalone component-error cards in the regular grid (they will appear in groups) */
+      #filter-errors:target ~ main .grid .card.has-error {
+          display: none;
+      }
+
+      /* Show grouped section only in errors view */
+      #filter-errors:target ~ main .error-groups {
+          display: block;
+      }
+
+      /* Section titles */
+      .section-title {
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--muted);
+          margin: 24px 0 12px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid var(--border);
+      }
+      .section-title:first-child {
+          margin-top: 0;
+      }
+
+      /* When a toggle is checked, show the corresponding panel */
+      .card > .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+      
+      .card > .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+      }
+      
+      .card > .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+      }
+
+      .card > .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+      }
+
+      .card > .tg-subcomponents:checked ~ .panels .panel-subcomponents {
+          display: grid;
+      }
+
+      .card > .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+      }
+
+      /* Add vertical spacing around panels only when any panel is visible */
+      .card > .tg-err:checked ~ .panels,
+      .card > .tg-info:checked ~ .panels,
+      .card > .tg-stories:checked ~ .panels,
+      .card > .tg-docs:checked ~ .panels,
+      .card > .tg-subcomponents:checked ~ .panels,
+      .card > .tg-content:checked ~ .panels,
+      .card > .tg-props:checked ~ .panels {
+          margin: 10px 0;
+      }
+
+      /* Optional: a subtle 1px ring on the active badge, using :has() if available */
+      @supports selector(.card:has(.tg-err:checked)) {
+          .card:has(.tg-err:checked) label[for$='-err'],
+          .card:has(.tg-info:checked) label[for$='-info'],
+          .card:has(.tg-stories:checked) label[for$='-stories'],
+          .card:has(.tg-docs:checked) label[for$='-docs'],
+          .card:has(.tg-subcomponents:checked) label[for$='-subcomponents'],
+          .card:has(.tg-content:checked) label[for$='-content'],
+          .card:has(.tg-props:checked) label[for$='-props'] {
+              box-shadow: 0 0 0 1px currentColor;
+              border-color: currentColor;
+          }
+      }
+
+      /* Wrap long lines in code blocks at ~120 characters */
+      pre, code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+      pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+          overflow-x: auto; /* fallback for extremely long tokens */
+          margin: 8px 0 0;
+      }
+      pre > code {
+          display: block;
+          white-space: inherit;
+          overflow-wrap: inherit;
+          word-break: inherit;
+          inline-size: min(100%, 120ch);
+      }
+
+      /* MDX content container for docs */
+      .mdx-content {
+          background: #0f131b;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 12px;
+          max-height: 400px;
+          overflow-y: auto;
+          margin-top: 8px;
+      }
+  </style>
+</head>
+<body>
+<!-- Hidden targets for the top-level filters -->
+<span id="filter-all"></span>
+<span id="filter-errors"></span>
+<span id="filter-infos"></span>
+<span id="filter-story-errors"></span>
+<span id="filter-story-warnings"></span>
+<span id="filter-no-api"></span>
+<span id="filter-doc-errors"></span>
+<span id="filter-docs"></span>
+<header>
+  <div class="wrap">
+    <h1>Manifest Debugger</h1>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill err" data-k="errors" href="#filter-errors">3/7 API errors</a><a class="filter-pill info" data-k="infos" href="#filter-infos">7/7 infos</a><a class="filter-pill" data-k="no-api" href="#filter-no-api">1/7 without API description</a><span class="filter-pill ok" aria-disabled="true">17 stories ok</span></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="note ok" style="margin-bottom: 16px;">
+              Using <code>react-component-meta</code>. Generation took <strong>0.0s</strong>.
+            </div>
+    <h2 class="section-title">Components</h2>
+    <div class="grid" role="list">
+      
+<article
+  id="design-system"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="DesignSystem">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> DesignSystem</h2>
+      <div class="badges">
+        <label for="c-0-design-system-err" class="badge err as-toggle">API error</label>
+        <label for="c-0-design-system-info" class="badge info as-toggle">1 info</label>
+        <label for="c-0-design-system-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="../packages/design-system/src/DesignSystem.stories.jsx">design-system · ../packages/design-system/src/DesignSystem.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-0-design-system-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-0-design-system-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-0-design-system-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+../packages/design-system/src/DesignSystem.stories.jsx: (15:0)
+&gt; 15 | export default {
+     | ^
+
+../packages/design-system/src/DesignSystem.stories.jsx:
+import { useState } from &quot;react&quot;;
+import { THEMES } from &quot;@mymusic/design-system/themes&quot;;
+import { EXERCISE_ICONS } from &quot;@mymusic/design-system/icons&quot;;
+import { ThemeSwitcher, SmallButton, Button } from &quot;@mymusic/design-system/components&quot;;
+import {
+    AddIcon, ChevronDownIcon, ChevronLeftIcon, ChevronUpIcon,
+    CloseIcon, DeleteIcon, DumbbellIcon, EditIcon, ExportIcon,
+    FolderIcon, ForwardIcon, ImportIcon, NextIcon, PauseIcon,
+    PencilIcon, PlayIcon, PrevIcon, ResetIcon, RewindIcon,
+    SampleIcon, SearchIcon, ShuffleIcon, NormalPlayIcon, StopIcon,
+    UploadIcon, VolumeHighIcon, VolumeLowIcon, VolumeOffIcon, 
+    EXERCISE_ICON_COMPONENTS,
+} from &quot;@mymusic/design-system/icons&quot;;
+
+export default {
+    title: &quot;Design System&quot;,
+};
+
+// ── Colour groups ──────────────────────────────────────────────
+
+const COLOUR_GROUPS = [
+    {
+        label: &quot;Surface&quot;,
+        vars: [&quot;--bg&quot;, &quot;--bg-panel&quot;, &quot;--bg-panel2&quot;, &quot;--bg-inset&quot;, &quot;--bg-pl-header&quot;],
+    },
+    {
+        label: &quot;Accent&quot;,
+        vars: [&quot;--accent&quot;, &quot;--accent-dim&quot;, &quot;--accent-glow&quot;],
+    },
+    {
+        label: &quot;Border&quot;,
+        vars: [&quot;--border-dim&quot;, &quot;--border-mid&quot;, &quot;--border-glow&quot;],
+    },
+    {
+        label: &quot;Button&quot;,
+        vars: [&quot;--btn-face&quot;, &quot;--btn-hover&quot;, &quot;--btn-border&quot;, &quot;--btn-active&quot;],
+    },
+    {
+        label: &quot;Text&quot;,
+        vars: [&quot;--text-hi&quot;, &quot;--text-mid&quot;, &quot;--text-lo&quot;],
+    },
+    {
+        label: &quot;Status&quot;,
+        vars: [&quot;--green&quot;, &quot;--red&quot;, &quot;--yellow&quot;],
+    },
+    {
+        label: &quot;Playlist&quot;,
+        vars: [&quot;--pl-item-hover&quot;, &quot;--pl-item-border&quot;, &quot;--pl-item-active&quot;],
+    },
+    {
+        label: &quot;Visualizer&quot;,
+        vars: [&quot;--viz-bg&quot;, &quot;--viz-bar-lo&quot;, &quot;--viz-bar-mid&quot;, &quot;--viz-bar-hi&quot;, &quot;--viz-bar-peak&quot;, &quot;--viz-line&quot;, &quot;--viz-glow&quot;],
+    },
+    {
+        label: &quot;Misc&quot;,
+        vars: [&quot;--scrollbar-track&quot;, &quot;--scrollbar-thumb&quot;, &quot;--slider-track&quot;, &quot;--eq-negative&quot;],
+    },
+];
+
+// ── Icons list ─────────────────────────────────────────────────
+
+const ICONS = [
+    { name: &quot;Add&quot;,         Icon: AddIcon },
+    { name: &quot;ChevronDown&quot;, Icon: ChevronDownIcon },
+    { name: &quot;ChevronLeft&quot;, Icon: ChevronLeftIcon },
+    { name: &quot;ChevronUp&quot;,   Icon: ChevronUpIcon },
+    { name: &quot;Close&quot;,       Icon: CloseIcon },
+    { name: &quot;Delete&quot;,      Icon: DeleteIcon },
+    { name: &quot;Dumbbell&quot;,    Icon: DumbbellIcon },
+    { name: &quot;Edit&quot;,        Icon: EditIcon },
+    { name: &quot;Export&quot;,      Icon: ExportIcon },
+    { name: &quot;Folder&quot;,      Icon: FolderIcon },
+    { name: &quot;Forward&quot;,     Icon: ForwardIcon },
+    { name: &quot;Import&quot;,      Icon: ImportIcon },
+    { name: &quot;Next&quot;,        Icon: NextIcon },
+    { name: &quot;Pause&quot;,       Icon: PauseIcon },
+    { name: &quot;Pencil&quot;,      Icon: PencilIcon },
+    { name: &quot;Play&quot;,        Icon: PlayIcon },
+    { name: &quot;Prev&quot;,        Icon: PrevIcon },
+    { name: &quot;Reset&quot;,       Icon: ResetIcon },
+    { name: &quot;Rewind&quot;,      Icon: RewindIcon },
+    { name: &quot;Sample&quot;,      Icon: SampleIcon },
+    { name: &quot;Search&quot;,      Icon: SearchIcon },
+    { name: &quot;Shuffle&quot;,     Icon: ShuffleIcon },
+    { name: &quot;NormalPlay&quot;,  Icon: NormalPlayIcon },
+    { name: &quot;Stop&quot;,        Icon: StopIcon },
+    { name: &quot;Upload&quot;,      Icon: UploadIcon },
+    { name: &quot;VolumeHigh&quot;,  Icon: VolumeHighIcon },
+    { name: &quot;VolumeLow&quot;,   Icon: VolumeLowIcon },
+    { name: &quot;VolumeOff&quot;,   Icon: VolumeOffIcon },
+];
+
+// ── Shared sub-components ──────────────────────────────────────
+
+function Section({ title, children }) {
+    return (
+        &lt;div style={{ marginBottom: 40 }}&gt;
+            &lt;div style={{
+                fontFamily: &quot;var(--font-mono)&quot;,
+                fontSize: 10,
+                letterSpacing: 3,
+                textTransform: &quot;uppercase&quot;,
+                color: &quot;var(--text-hi)&quot;,
+                borderBottom: &quot;1px solid var(--border-dim)&quot;,
+                paddingBottom: 6,
+                marginBottom: 16,
+            }}&gt;
+                {title}
+            &lt;/div&gt;
+            {children}
+        &lt;/div&gt;
+    );
+}
+
+function GroupLabel({ children }) {
+    return (
+        &lt;div style={{
+            fontFamily: &quot;var(--font-mono)&quot;,
+            fontSize: 10,
+            letterSpacing: 2,
+            textTransform: &quot;uppercase&quot;,
+            color: &quot;var(--text-hi)&quot;,
+            marginBottom: 8,
+            marginTop: 16,
+        }}&gt;
+            {children}
+        &lt;/div&gt;
+    );
+}
+
+// ── Story ──────────────────────────────────────────────────────
+
+function DesignSystemPage({ theme, setTheme }) {
+    return (
+        &lt;div data-theme={theme} style={{
+            background: &quot;var(--bg-panel)&quot;,
+            minHeight: &quot;100%&quot;,
+            padding: &quot;24px 32px&quot;,
+            boxSizing: &quot;border-box&quot;,
+            fontFamily: &quot;var(--font-mono)&quot;,
+        }}&gt;
+
+            {/* ── Theme switcher ── */}
+            &lt;div style={{
+                display: &quot;flex&quot;,
+                flexDirection: &quot;column&quot;,
+                alignItems: &quot;center&quot;,
+                gap: 20,
+                marginBottom: 32,
+                textAlign: &quot;center&quot;
+            }}&gt;
+                &lt;span style={{
+                    fontSize: 18,
+                    fontWeight: 700,
+                    letterSpacing: 4,
+                    color: &quot;var(--accent)&quot;,
+                    textShadow: &quot;var(--accent-glow)&quot;,
+                    textTransform: &quot;uppercase&quot;
+                }}&gt;
+                    Design System
+                &lt;/span&gt;
+
+                &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: 12 }}&gt;
+                    &lt;span style={{ fontSize: 10, letterSpacing: 2, color: &quot;var(--text-lo)&quot;, textTransform: &quot;uppercase&quot; }}&gt;
+                        Theme
+                    &lt;/span&gt;
+                    &lt;ThemeSwitcher theme={theme} onTheme={setTheme} /&gt;
+                &lt;/div&gt;
+
+                &lt;div style={{
+                    display: &quot;flex&quot;,
+                    gap: 6,
+                    flexWrap: &quot;wrap&quot;,
+                    justifyContent: &quot;center&quot;,
+                    maxWidth: 450
+                }}&gt;
+                    {THEMES.map(t =&gt; (
+                        &lt;button
+                            key={t.id}
+                            onClick={() =&gt; setTheme(t.id)}
+                            style={{
+                                padding: &quot;4px 10px&quot;,
+                                fontSize: 9,
+                                fontFamily: &quot;var(--font-mono)&quot;,
+                                letterSpacing: 1,
+                                border: &quot;1px solid var(--border-dim)&quot;,
+                                borderRadius: 4,
+                                background: t.id === theme ? &quot;var(--accent-dim)&quot; : &quot;var(--btn-face)&quot;,
+                                color: t.id === theme ? &quot;var(--accent)&quot; : &quot;var(--text-lo)&quot;,
+                                cursor: &quot;pointer&quot;,
+                                textTransform: &quot;uppercase&quot;,
+                                transition: &quot;all 0.2s ease&quot;
+                            }}
+                        &gt;
+                            {t.label}
+                        &lt;/button&gt;
+                    ))}
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            {/* ── Colours ── */}
+            &lt;Section title=&quot;Colours&quot;&gt;
+                &lt;div style={{
+                    display: &quot;flex&quot;,
+                    flexWrap: &quot;wrap&quot;,
+                    gap: 32,
+                    alignItems: &quot;flex-start&quot;
+                }}&gt;
+                    {COLOUR_GROUPS.map(group =&gt; (
+                        &lt;div key={group.label} style={{ flex: &quot;0 1 auto&quot; }}&gt;
+                            &lt;GroupLabel&gt;{group.label}&lt;/GroupLabel&gt;
+                            &lt;div style={{
+                                display: &quot;flex&quot;,
+                                flexWrap: &quot;wrap&quot;,
+                                gap: 12,
+                                maxWidth: &quot;fit-content&quot;
+                            }}&gt;
+                                {group.vars.map(v =&gt; (
+                                    &lt;div key={v} style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, alignItems: &quot;center&quot;, gap: 6 }}&gt;
+                                        &lt;div style={{
+                                            width: 48,
+                                            height: 48,
+                                            borderRadius: 8,
+                                            background: v === &quot;--accent-glow&quot; ? &quot;var(--bg-inset)&quot; : `var(${v})`,
+                                            border: &quot;1px solid var(--border-dim)&quot;,
+                                            boxShadow: v === &quot;--accent-glow&quot; ? `var(${v})` : &quot;none&quot;,
+                                            flexShrink: 0,
+                                        }} /&gt;
+                                        &lt;span style={{
+                                            fontSize: 9,
+                                            color: &quot;var(--text-hi)&quot;,
+                                            letterSpacing: 0.5,
+                                            textAlign: &quot;center&quot;,
+                                            maxWidth: 60,
+                                            wordBreak: &quot;break-word&quot;
+                                        }}&gt;
+                                            {v.replace(&quot;--&quot;, &quot;&quot;)}
+                                        &lt;/span&gt;
+                                    &lt;/div&gt;
+                                ))}
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                    ))}
+                &lt;/div&gt;
+            &lt;/Section&gt;
+
+            &lt;div style={{
+                display: &quot;flex&quot;,
+                flexWrap: &quot;wrap&quot;,
+                gap: &quot;32px&quot;,
+                alignItems: &quot;flex-start&quot;
+            }}&gt;
+                {/* ── Typography ── */}
+                &lt;Section title=&quot;Typography&quot;&gt;
+                    &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, gap: 12 }}&gt;
+                        {[
+                            { label: &quot;Heading&quot;, style: { fontSize: 20, fontWeight: 700, letterSpacing: 4, color: &quot;var(--accent)&quot;, textShadow: &quot;var(--accent-glow)&quot;, textTransform: &quot;uppercase&quot; } },
+                            { label: &quot;Subheading&quot;, style: { fontSize: 14, fontWeight: 600, letterSpacing: 2, color: &quot;var(--accent)&quot;, textTransform: &quot;uppercase&quot; } },
+                            { label: &quot;Body mono&quot;, style: { fontSize: 12, color: &quot;var(--text-mid)&quot;, letterSpacing: 1 } },
+                            { label: &quot;Label&quot;, style: { fontSize: 10, letterSpacing: 2, textTransform: &quot;uppercase&quot;, color: &quot;var(--text-lo)&quot; } },
+                            { label: &quot;Hi text&quot;, style: { fontSize: 13, color: &quot;var(--text-hi)&quot;, fontWeight: 600 } },
+                            { label: &quot;Lo text&quot;, style: { fontSize: 11, color: &quot;var(--text-lo)&quot; } },
+                        ].map(({ label, style }) =&gt; (
+                            &lt;div key={label} style={{ display: &quot;flex&quot;, alignItems: &quot;baseline&quot;, gap: 16 }}&gt;
+                                &lt;span style={{ fontSize: 9, color: &quot;var(--text-hi)&quot;, letterSpacing: 1, textTransform: &quot;uppercase&quot;, width: 80, flexShrink: 0 }}&gt;{label}&lt;/span&gt;
+                                &lt;span style={{ fontFamily: &quot;var(--font-mono)&quot;, ...style }}&gt;The quick brown fox&lt;/span&gt;
+                            &lt;/div&gt;
+                        ))}
+                    &lt;/div&gt;
+                &lt;/Section&gt;
+
+                {/* ── Buttons ── */}
+                &lt;Section title=&quot;Buttons&quot;&gt;
+                    &lt;div style={{ display: &quot;flex&quot;, flexWrap: &quot;wrap&quot;, gap: 8, alignItems: &quot;center&quot;, maxWidth: &quot;400px&quot; }}&gt;
+                        &lt;Button&gt;Default&lt;/Button&gt;
+                        &lt;Button variant=&quot;active&quot;&gt;Active&lt;/Button&gt;
+                        &lt;Button variant=&quot;danger&quot;&gt;Danger&lt;/Button&gt;
+                        &lt;Button disabled&gt;Disabled&lt;/Button&gt;
+                        &lt;Button variant=&quot;icon&quot;&gt;&lt;PlayIcon /&gt;&lt;/Button&gt;
+                        &lt;Button variant=&quot;icon&quot;&gt;&lt;PauseIcon /&gt;&lt;/Button&gt;
+                        &lt;Button variant=&quot;danger&quot;&gt;&lt;DeleteIcon /&gt;&lt;/Button&gt;
+                        &lt;Button variant=&quot;icon&quot; disabled&gt;&lt;StopIcon /&gt;&lt;/Button&gt;
+                        &lt;Button className=&quot;theme-cycle-btn&quot;&gt;◑ &lt;span className=&quot;btn-label&quot;&gt;Theme&lt;/span&gt;&lt;/Button&gt;
+                    &lt;/div&gt;
+                &lt;/Section&gt;
+
+                {/* ── Small Buttons ── */}
+                &lt;Section title=&quot;Small Buttons&quot;&gt;
+                    &lt;div style={{ display: &quot;flex&quot;, flexWrap: &quot;wrap&quot;, gap: 5, maxWidth: &quot;400px&quot; }}&gt;
+                        &lt;SmallButton&gt;Default&lt;/SmallButton&gt;
+                        &lt;SmallButton active&gt;Active&lt;/SmallButton&gt;
+                        &lt;SmallButton disabled&gt;Disabled&lt;/SmallButton&gt;
+                        &lt;SmallButton&gt;&lt;PlayIcon /&gt;With Icon&lt;/SmallButton&gt;
+                        &lt;SmallButton&gt;&lt;UploadIcon /&gt;Add Files&lt;/SmallButton&gt;
+                        &lt;SmallButton&gt;&lt;DeleteIcon /&gt;Clear&lt;/SmallButton&gt;
+                    &lt;/div&gt;
+                    &lt;div style={{ display: &quot;flex&quot;, flexWrap: &quot;wrap&quot;, gap: 5, maxWidth: &quot;400px&quot;, marginTop: 12 }}&gt;
+                        &lt;SmallButton size=&quot;lg&quot;&gt;&lt;UploadIcon /&gt;Open (lg)&lt;/SmallButton&gt;
+                        &lt;SmallButton size=&quot;lg&quot; active&gt;&lt;ShuffleIcon /&gt;Shuffle (lg)&lt;/SmallButton&gt;
+                        &lt;SmallButton size=&quot;lg&quot; disabled&gt;Disabled (lg)&lt;/SmallButton&gt;
+                    &lt;/div&gt;
+                &lt;/Section&gt;
+
+                {/* ── Inputs ── */}
+                &lt;Section title=&quot;Inputs&quot;&gt;
+                    &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, gap: 12 }}&gt;
+                        {[
+                            { label: &quot;Default input&quot;, content: &lt;input className=&quot;input&quot; placeholder=&quot;Placeholder…&quot; style={{ width: 200 }} /&gt; },
+                            { label: &quot;Large input&quot;, content: &lt;input className=&quot;input input--lg&quot; placeholder=&quot;Placeholder…&quot; style={{ width: 200 }} /&gt; },
+                            { label: &quot;Number&quot;, content: &lt;input className=&quot;input input--num&quot; type=&quot;number&quot; defaultValue={12} /&gt; },
+                            { label: &quot;Focused&quot;, content: &lt;input className=&quot;input&quot; defaultValue=&quot;Focused state&quot; autoFocus style={{ width: 160, borderColor: &quot;var(--border-glow)&quot; }} /&gt; },
+                        ].map(({ label, content }, index) =&gt; (
+                            &lt;div key={index} style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: 16 }}&gt;
+                                &lt;span className=&quot;label&quot; style={{ fontSize: 9, color: &quot;var(--text-hi)&quot;, letterSpacing: 1, textTransform: &quot;uppercase&quot;, width: 80, flexShrink: 0 }}&gt;
+                                    {label}
+                                &lt;/span&gt;
+                                {content}
+                            &lt;/div&gt;
+                        ))}
+                    &lt;/div&gt;
+                &lt;/Section&gt;
+
+                {/* ── Radius ── */}
+                &lt;Section title=&quot;Border Radius&quot;&gt;
+                    &lt;div style={{ display: &quot;flex&quot;, gap: 16, alignItems: &quot;center&quot; }}&gt;
+                        {[[&quot;--radius-sm&quot;, &quot;sm&quot;, &quot;6px&quot;], [&quot;--radius-md&quot;, &quot;md&quot;, &quot;10px&quot;], [&quot;--radius-lg&quot;, &quot;lg&quot;, &quot;16px&quot;]].map(([v, label, fallback]) =&gt; (
+                            &lt;div key={v} style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, alignItems: &quot;center&quot;, gap: 8 }}&gt;
+                                &lt;div style={{
+                                    width: 64, height: 64,
+                                    background: &quot;var(--bg-inset)&quot;,
+                                    border: &quot;1px solid var(--border-mid)&quot;,
+                                    borderRadius: `var(${v}, ${fallback})`,
+                                }} /&gt;
+                                &lt;span style={{ fontSize: 9, color: &quot;var(--text-hi)&quot;, letterSpacing: 1 }}&gt;{label} · {fallback}&lt;/span&gt;
+                            &lt;/div&gt;
+                        ))}
+                    &lt;/div&gt;
+                &lt;/Section&gt;
+            &lt;/div&gt;
+
+            {/* ── Icons ── */}
+            &lt;Section title={`Icons (${ICONS.length})`}&gt;
+                &lt;div style={{ display: &quot;flex&quot;, flexWrap: &quot;wrap&quot;, gap: 4 }}&gt;
+                    {ICONS.map(({ name, Icon }) =&gt; (
+                        &lt;div key={name} style={{
+                            display: &quot;flex&quot;, flexDirection: &quot;column&quot;, alignItems: &quot;center&quot;, gap: 6,
+                            padding: &quot;10px 8px&quot;,
+                            background: &quot;var(--bg-inset)&quot;,
+                            border: &quot;1px solid var(--border-dim)&quot;,
+                            borderRadius: &quot;var(--radius-sm)&quot;,
+                            width: 72,
+                        }}&gt;
+                            &lt;div style={{ color: &quot;var(--accent)&quot;, width: 20, height: 20, display: &quot;flex&quot;, alignItems: &quot;center&quot;, justifyContent: &quot;center&quot; }}&gt;
+                                &lt;Icon size={18} /&gt;
+                            &lt;/div&gt;
+                            &lt;span style={{ fontSize: 8, color: &quot;var(--text-hi)&quot;, letterSpacing: 0.5, textAlign: &quot;center&quot;, lineHeight: 1.3 }}&gt;
+                                {name}
+                            &lt;/span&gt;
+                        &lt;/div&gt;
+                    ))}
+                &lt;/div&gt;
+            &lt;/Section&gt;
+
+            {/* ── Exercise Icons ── */}
+            &lt;Section title={`Exercise Icons (${EXERCISE_ICONS.length})`}&gt;
+                &lt;div style={{ display: &quot;flex&quot;, flexWrap: &quot;wrap&quot;, gap: 4 }}&gt;
+                    {EXERCISE_ICONS.map(({ id, label }) =&gt; {
+                        const Icon = EXERCISE_ICON_COMPONENTS[id];
+                        return (
+                            &lt;div key={id} style={{
+                                display: &quot;flex&quot;,
+                                flexDirection: &quot;column&quot;,
+                                alignItems: &quot;center&quot;,
+                                justifyContent: &quot;center&quot;,
+                                gap: 6,
+                                padding: &quot;10px 8px&quot;,
+                                background: &quot;var(--bg-inset)&quot;,
+                                border: &quot;1px solid var(--border-dim)&quot;,
+                                borderRadius: &quot;var(--radius-sm)&quot;,
+                                width: 120,
+                                height: 100
+                            }}&gt;
+                                &lt;div style={{ color: &quot;var(--accent)&quot;, width: 50, height: 50, display: &quot;flex&quot;, alignItems: &quot;center&quot;, justifyContent: &quot;center&quot; }}&gt;
+                                    {Icon &amp;&amp; &lt;Icon size={42} /&gt;}
+                                &lt;/div&gt;
+                                &lt;span style={{ fontSize: 8, color: &quot;var(--text-hi)&quot;, letterSpacing: 0.5, textAlign: &quot;center&quot;, lineHeight: 1.3 }}&gt;
+                                    {label}
+                                &lt;/span&gt;
+                            &lt;/div&gt;
+                        );
+                    })}
+                &lt;/div&gt;
+            &lt;/Section&gt;
+
+        &lt;/div&gt;
+    );
+}
+
+export const Story01 = {
+    name: &quot;All tokens&quot;,
+    render: (args) =&gt; {
+        return &lt;DesignSystemPage {...args} /&gt;;
+    },
+};
+
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Button, SmallButton, ThemeSwitcher } from '@mymusic/design-system/components';
+import { DeleteIcon, PauseIcon, PlayIcon, ShuffleIcon, StopIcon, UploadIcon } from '@mymusic/design-system/icons';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">All tokens</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story01 = () =&gt; {
+    return &lt;DesignSystemPage /&gt;;
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="equalizer"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Equalizer">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Equalizer</h2>
+      <div class="badges">
+        <label for="c-1-equalizer-props" class="badge ok as-toggle">3 prop types</label>
+        <label for="c-1-equalizer-info" class="badge info as-toggle">1 info</label>
+        <label for="c-1-equalizer-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="../packages/mf-equalizer/src/Equalizer.stories.jsx">equalizer · ../packages/mf-equalizer/src/Equalizer.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-1-equalizer-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-1-equalizer-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-1-equalizer-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">3 prop types</span>
+            </div>
+            <pre><code>Component: ../packages/mf-equalizer/src/Equalizer.jsx::default</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>gains: any
+
+onGainChange: any
+
+onPreset: any</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Equalizer } from '@mymusic/mf-equalizer';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">All presets</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story01 = () =&gt; (
+    &lt;div&gt;
+        {EQ_PRESETS.map(preset =&gt; (
+            &lt;EqWrapper
+                key={preset.id}
+                label={preset.label}
+                initialGains={preset.gains}
+            /&gt;
+        ))}
+    &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="map"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Map">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Map</h2>
+      <div class="badges">
+        <label for="c-2-map-err" class="badge err as-toggle">API error</label>
+        <label for="c-2-map-info" class="badge info as-toggle">1 info</label>
+        <label for="c-2-map-stories" class="badge ok as-toggle">3 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="../packages/mf-map/src/Map.stories.jsx">map · ../packages/mf-map/src/Map.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-2-map-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-2-map-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-2-map-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+../packages/mf-map/src/Map.stories.jsx: (17:0)
+&gt; 17 | export default { title: &quot;Map&quot; };
+     | ^
+
+../packages/mf-map/src/Map.stories.jsx:
+/**
+ * @mymusic/mf-map — Storybook stories
+ *
+ * All stories mount the real Map component with a mocked navigator.geolocation
+ * that emits a fixed GPS position (Porto, PT). No UI is duplicated here —
+ * if the component changes, the stories stay valid automatically.
+ *
+ * Stories:
+ *   01 — Error / GPS denied   (mock fires the error callback immediately)
+ *   02 — Idle &amp; Checkpoints   (mock emits a fix, map loads, checkpoints clickable)
+ *   03 — Tracking             (same as 02 + &quot;Simulate movement&quot; button)
+ */
+
+import { useRef } from &quot;react&quot;;
+import MapShell from &quot;./MapShell.jsx&quot;;
+
+export default { title: &quot;Map&quot; };
+
+// ─── Shared mock helpers ──────────────────────────────────────────────────────
+
+const PORTO_LAT = 41.1579;
+const PORTO_LNG = -8.6291;
+
+function makePos(latitude, longitude) {
+    return {
+        coords: {
+            latitude, longitude,
+            accuracy: 8, speed: 4.2, heading: 45,
+            altitude: null, altitudeAccuracy: null,
+        },
+        timestamp: Date.now(),
+    };
+}
+
+/**
+ * Installs a fake navigator.geolocation and returns a handle to fire
+ * additional position updates (_fire) or a geo error (_error).
+ *
+ * @param {{ mode: &quot;ok&quot; | &quot;denied&quot; | &quot;timeout&quot;, lat?: number, lng?: number }} opts
+ */
+function installGeoMock({ mode = &quot;ok&quot;, lat = PORTO_LAT, lng = PORTO_LNG } = {}) {
+    const watchers  = new Map();
+    const errCbs    = new Map();
+    let   watchId   = 0;
+
+    const geo = {
+        _fire(latitude, longitude) {
+            watchers.forEach(cb =&gt; cb(makePos(latitude, longitude)));
+        },
+        _error(code) {
+            errCbs.forEach(cb =&gt; cb({ code }));
+        },
+        getCurrentPosition(success, error) {
+            if (mode === &quot;ok&quot;) setTimeout(() =&gt; success(makePos(lat, lng)), 120);
+            else               setTimeout(() =&gt; error?.({ code: mode === &quot;denied&quot; ? 1 : 3 }), 300);
+        },
+        watchPosition(success, error, _opts) {
+            const id = ++watchId;
+            watchers.set(id, success);
+            errCbs.set(id, error);
+            if (mode === &quot;ok&quot;) {
+                setTimeout(() =&gt; success(makePos(lat, lng)), 200);
+            } else {
+                setTimeout(() =&gt; error?.({ code: mode === &quot;denied&quot; ? 1 : 3 }), 400);
+            }
+            return id;
+        },
+        clearWatch(id) { watchers.delete(id); errCbs.delete(id); },
+    };
+
+    Object.defineProperty(navigator, &quot;geolocation&quot;, {
+        value: geo, configurable: true, writable: true,
+    });
+
+    return geo;
+}
+
+// ─── Story wrapper ────────────────────────────────────────────────────────────
+
+function StoryLabel({ children }) {
+    return (
+        &lt;div style={{
+            fontFamily: &quot;monospace&quot;, fontSize: 11,
+            color: &quot;var(--text-lo)&quot;, letterSpacing: 2,
+            textTransform: &quot;uppercase&quot;, marginBottom: 8,
+        }}&gt;
+            {children}
+        &lt;/div&gt;
+    );
+}
+
+function MapFrame({ children }) {
+    return (
+        &lt;div style={{ position: &quot;relative&quot;, width: &quot;100%&quot;, height: 540, borderRadius: 8, overflow: &quot;hidden&quot; }}&gt;
+            {children}
+        &lt;/div&gt;
+    );
+}
+
+function SimulateBtn({ onClick }) {
+    return (
+        &lt;button
+            onClick={onClick}
+            style={{
+                alignSelf: &quot;flex-start&quot;, marginTop: 8,
+                padding: &quot;6px 14px&quot;, borderRadius: 6,
+                border: &quot;1px solid var(--accent)&quot;, background: &quot;transparent&quot;,
+                color: &quot;var(--accent)&quot;, fontFamily: &quot;monospace&quot;,
+                fontSize: 12, cursor: &quot;pointer&quot;,
+            }}
+        &gt;
+            ↑ Simulate movement (~30 m north)
+        &lt;/button&gt;
+    );
+}
+
+// ─── Story 01 — Error / GPS denied ───────────────────────────────────────────
+
+// Mock installed at module level so it&#39;s in place before Map mounts
+installGeoMock({ mode: &quot;denied&quot; });
+
+function ErrorStory() {
+    return (
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot; }}&gt;
+            &lt;StoryLabel&gt;Real component · GPS permission denied&lt;/StoryLabel&gt;
+            &lt;MapFrame&gt;&lt;MapShell /&gt;&lt;/MapFrame&gt;
+        &lt;/div&gt;
+    );
+}
+
+export const Story01 = {
+    name: &quot;01 — Error / GPS denied&quot;,
+    render: () =&gt; { installGeoMock({ mode: &quot;denied&quot; }); return &lt;ErrorStory /&gt;; },
+};
+
+// ─── Story 02 — Idle &amp; Checkpoints ───────────────────────────────────────────
+// Map loads at Porto. Click anywhere on the map to place checkpoints;
+// click a pin to remove it. Start button is live.
+
+function IdleStory() {
+    return (
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot; }}&gt;
+            &lt;StoryLabel&gt;Real component · GPS mocked at Porto · click map to add checkpoints&lt;/StoryLabel&gt;
+            &lt;MapFrame&gt;&lt;MapShell /&gt;&lt;/MapFrame&gt;
+        &lt;/div&gt;
+    );
+}
+
+export const Story02 = {
+    name: &quot;02 — Idle &amp; Checkpoints&quot;,
+    render: () =&gt; { installGeoMock({ mode: &quot;ok&quot; }); return &lt;IdleStory /&gt;; },
+};
+
+// ─── Story 03 — Tracking ─────────────────────────────────────────────────────
+// Same as Story 02 but exposes a &quot;Simulate movement&quot; button that fires a new
+// GPS fix ~30 m north so distance, speed and polyline update while tracking.
+
+function TrackingStory() {
+    const geoRef    = useRef(null);
+    const offsetRef = useRef(0);
+
+    if (!geoRef.current) {
+        geoRef.current = installGeoMock({ mode: &quot;ok&quot; });
+    }
+
+    function simulateMovement() {
+        offsetRef.current += 0.00027; // ≈ 30 m per tap
+        geoRef.current._fire(
+            PORTO_LAT + offsetRef.current,
+            PORTO_LNG + (Math.random() - 0.5) * 0.00005,
+        );
+    }
+
+    return (
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot; }}&gt;
+            &lt;StoryLabel&gt;Real component · press Start then simulate movement&lt;/StoryLabel&gt;
+            &lt;MapFrame&gt;&lt;MapShell /&gt;&lt;/MapFrame&gt;
+            &lt;SimulateBtn onClick={simulateMovement} /&gt;
+        &lt;/div&gt;
+    );
+}
+
+export const Story03 = {
+    name: &quot;03 — Tracking&quot;,
+    render: () =&gt; &lt;TrackingStory /&gt;,
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { MapShell } from '@mymusic/mf-map';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">01 — Error / GPS denied</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story01 = () =&gt; { installGeoMock({ mode: &quot;denied&quot; }); return &lt;ErrorStory /&gt;; };</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">02 — Idle &amp; Checkpoints</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story02 = () =&gt; { installGeoMock({ mode: &quot;ok&quot; }); return &lt;IdleStory /&gt;; };</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">03 — Tracking</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story03 = () =&gt; &lt;TrackingStory /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="audioplayer"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="MusicPlayer">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> MusicPlayer</h2>
+      <div class="badges">
+        <label for="c-3-audioplayer-props" class="badge ok as-toggle">8 prop types</label>
+        <label for="c-3-audioplayer-info" class="badge info as-toggle">1 info</label>
+        <label for="c-3-audioplayer-stories" class="badge ok as-toggle">4 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="../packages/mf-player/src/AudioPlayer.stories.jsx">audioplayer · ../packages/mf-player/src/AudioPlayer.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-3-audioplayer-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-3-audioplayer-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-3-audioplayer-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">8 prop types</span>
+            </div>
+            <pre><code>Component: ../packages/mf-player/src/AudioPlayer.jsx::default</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>currentIndex: any
+
+engineRef: any
+
+eqGains: any
+
+onAnalyser: any
+
+onEnded: any
+
+onNext: any
+
+onPrev: any
+
+playlist: any</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { MusicPlayer } from '@mymusic/mf-player';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With playlist</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story01 = () =&gt; (
+    &lt;PlayerWrapper
+        label=&quot;3 sample tracks — track 1 loaded&quot;
+        initialTracks={SAMPLE_TRACKS}
+        initialIndex={0}
+    /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Empty playlist</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story02 = () =&gt; (
+    &lt;PlayerWrapper
+        label=&quot;No tracks — all controls disabled&quot;
+        initialTracks={[]}
+    /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Single track</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story03 = () =&gt; (
+    &lt;PlayerWrapper
+        label=&quot;One track — Prev / Next disabled&quot;
+        initialTracks={[SAMPLE_TRACKS[0]]}
+        initialIndex={0}
+    /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Long track name</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story04 = () =&gt; (
+    &lt;PlayerWrapper
+        label=&quot;Long name — marquee should scroll&quot;
+        initialTracks={[{
+            id: &quot;long&quot;,
+            name: &quot;Handel – Water Music – Suite No.2 In D Major by Bath Festival Orchestra&quot;,
+            url: &quot;samples/track-02.mp3&quot;,
+        }]}
+        initialIndex={0}
+    /&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="playlist"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Playlist">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Playlist</h2>
+      <div class="badges">
+        <label for="c-4-playlist-props" class="badge ok as-toggle">9 prop types</label>
+        <label for="c-4-playlist-info" class="badge info as-toggle">1 info</label>
+        <label for="c-4-playlist-stories" class="badge ok as-toggle">3 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="../packages/mf-playlist/src/Playlist.stories.jsx">playlist · ../packages/mf-playlist/src/Playlist.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-4-playlist-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-4-playlist-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  <input id="c-4-playlist-props" class="tg tg-props" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+        <div class="panel panel-props">
+          <div class="note ok">
+            <div class="row">
+              <span class="ex-name">Prop types <small>(react-component-meta)</small></span>
+              <span class="badge ok">9 prop types</span>
+            </div>
+            <pre><code>Component: ../packages/mf-playlist/src/Playlist.jsx::default</code></pre>
+            <pre><code>Props:</code></pre>
+            <pre><code>currentIndex: any
+
+onAddFiles: any
+
+onAddFolder: any
+
+onRemove: any
+
+onReorder: any
+
+onSelect: any
+
+onShuffle: any
+
+playlist: any
+
+shuffle: any</code></pre>
+          </div>
+        </div>
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Playlist } from '@mymusic/mf-playlist';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">With tracks</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story01 = () =&gt; (
+    &lt;PlaylistWrapper
+        label=&quot;8 tracks — track 3 playing&quot;
+        initialTracks={SAMPLE_TRACKS}
+        initialIndex={2}
+    /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Empty</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story02 = () =&gt; (
+    &lt;PlaylistWrapper
+        label=&quot;Empty playlist&quot;
+        initialTracks={[]}
+    /&gt;
+);</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Shuffle on</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story03 = () =&gt; (
+    &lt;PlaylistWrapper
+        label=&quot;Shuffle enabled — track 5 playing&quot;
+        initialTracks={SAMPLE_TRACKS}
+        initialIndex={4}
+        initialShuffle={true}
+    /&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="spectrumanalyzer"
+  class="card 
+  no-error
+  has-info
+  no-story-error
+  no-story-warning
+  missing-api
+  no-doc-error"
+  role="listitem"
+  aria-label="SpectrumAnalyzer">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> SpectrumAnalyzer</h2>
+      <div class="badges">
+        <span class="badge">no API description</span>
+        <label for="c-5-spectrumanalyzer-info" class="badge info as-toggle">1 info</label>
+        <label for="c-5-spectrumanalyzer-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="../packages/mf-visualizer/src/SpectrumAnalyzer.stories.jsx">spectrumanalyzer · ../packages/mf-visualizer/src/SpectrumAnalyzer.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="c-5-spectrumanalyzer-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-5-spectrumanalyzer-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { SpectrumAnalyzer } from '@mymusic/mf-visualizer';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">All modes</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story01 = () =&gt; (
+    &lt;div&gt;
+        {[
+            { mode: &quot;bars&quot;,       analyser: analyserU,      label: &quot;bars&quot; },
+            { mode: &quot;peaks&quot;,      analyser: analyserU,      label: &quot;peaks&quot; },
+            { mode: &quot;bars&quot;,       analyser: analyserFlat,   label: &quot;bars — flat shelf&quot; },
+            { mode: &quot;osc-line&quot;,   analyser: analyserSine,   label: &quot;osc-line&quot; },
+            { mode: &quot;osc-filled&quot;, analyser: analyserSine,   label: &quot;osc-filled&quot; },
+            { mode: &quot;bars&quot;,       analyser: analyserSilent, label: &quot;silent&quot; },
+        ].map(({ mode, analyser, label }) =&gt; (
+            &lt;VizWrapper key={label} label={label} analyser={analyser} mode={mode} /&gt;
+        ))}
+    &lt;/div&gt;
+);</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  id="workout"
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Workout">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Workout</h2>
+      <div class="badges">
+        <label for="c-6-workout-err" class="badge err as-toggle">API error</label>
+        <label for="c-6-workout-info" class="badge info as-toggle">1 info</label>
+        <label for="c-6-workout-stories" class="badge ok as-toggle">4 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="../packages/mf-workout/src/Workout.stories.jsx">workout · ../packages/mf-workout/src/Workout.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-6-workout-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-6-workout-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-6-workout-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+../packages/mf-workout/src/Workout.stories.jsx: (6:0)
+&gt; 6 | export default {
+    | ^
+
+../packages/mf-workout/src/Workout.stories.jsx:
+import { useState } from &quot;react&quot;;
+import { PlanList } from &quot;./PlanList.jsx&quot;;
+import { PlanEditor } from &quot;./PlanEditor.jsx&quot;;
+import { ActiveWorkout } from &quot;./ActiveWorkout.jsx&quot;;
+
+export default {
+    title: &quot;Workout&quot;,
+};
+
+// ── Shared sample data ─────────────────────────────────────────
+
+const SAMPLE_PLANS = [
+    {
+        id: &quot;plan-a&quot;,
+        name: &quot;Workout A — Push&quot;,
+        exercises: [
+            {
+                id: &quot;ex-1&quot;,
+                name: &quot;Bench Press&quot;,
+                sets: [
+                    { id: &quot;s-1a&quot;, reps: 5,  weight: 80,  rest: 180 },
+                    { id: &quot;s-1b&quot;, reps: 5,  weight: 80,  rest: 180 },
+                    { id: &quot;s-1c&quot;, reps: 5,  weight: 80,  rest: 180 },
+                ],
+            },
+            {
+                id: &quot;ex-2&quot;,
+                name: &quot;Overhead Press&quot;,
+                sets: [
+                    { id: &quot;s-2a&quot;, reps: 8, weight: 50, rest: 120 },
+                    { id: &quot;s-2b&quot;, reps: 8, weight: 50, rest: 120 },
+                ],
+            },
+            {
+                id: &quot;ex-3&quot;,
+                name: &quot;Tricep Dips&quot;,
+                sets: [
+                    { id: &quot;s-3a&quot;, reps: 12, weight: null, rest: 60 },
+                    { id: &quot;s-3b&quot;, reps: 12, weight: null, rest: 60 },
+                    { id: &quot;s-3c&quot;, reps: 12, weight: null, rest: 60 },
+                ],
+            },
+        ],
+    },
+    {
+        id: &quot;plan-b&quot;,
+        name: &quot;Workout B — Pull&quot;,
+        exercises: [
+            {
+                id: &quot;ex-4&quot;,
+                name: &quot;Deadlift&quot;,
+                sets: [
+                    { id: &quot;s-4a&quot;, reps: 5, weight: 100, rest: 240 },
+                    { id: &quot;s-4b&quot;, reps: 5, weight: 100, rest: 240 },
+                ],
+            },
+            {
+                id: &quot;ex-5&quot;,
+                name: &quot;Pull-Ups&quot;,
+                sets: [
+                    { id: &quot;s-5a&quot;, reps: 8,  weight: null, rest: 90 },
+                    { id: &quot;s-5b&quot;, reps: 8,  weight: null, rest: 90 },
+                    { id: &quot;s-5c&quot;, reps: 6,  weight: null, rest: 90 },
+                ],
+            },
+        ],
+    },
+    {
+        id: &quot;plan-c&quot;,
+        name: &quot;Cardio &amp; Core&quot;,
+        exercises: [
+            {
+                id: &quot;ex-6&quot;,
+                name: &quot;Plank&quot;,
+                sets: [
+                    { id: &quot;s-6a&quot;, reps: 60, weight: null, rest: 30 },
+                    { id: &quot;s-6b&quot;, reps: 60, weight: null, rest: 30 },
+                ],
+            },
+        ],
+    },
+];
+
+const SAMPLE_STATS = {
+    &quot;plan-a&quot;: 7,
+    &quot;plan-b&quot;: 4,
+};
+
+// Session with the first two sets of the first exercise already done
+function makeSampleSession(plan) {
+    const done = {};
+    plan.exercises.forEach((ex, i) =&gt; {
+        done[ex.id] = ex.sets.map((_, si) =&gt;
+            i === 0 ? si &lt; 2 : false
+        );
+    });
+    return {
+        planId: plan.id,
+        done,
+        activeExId: plan.exercises[0].id,
+        startedAt: Date.now() - 4 * 60 * 1000, // started 4 min ago
+        elapsed: 0,
+    };
+}
+
+// ── Story 01 — Plan List ───────────────────────────────────────
+
+function PlanListWrapper() {
+    const [plans, setPlans] = useState(SAMPLE_PLANS);
+    const [stats]           = useState(SAMPLE_STATS);
+    const [session, setSession] = useState(null);
+    const [label, setLabel] = useState(&quot;Idle&quot;);
+
+    return (
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, height: &quot;100%&quot; }}&gt;
+            &lt;StatusLabel&gt;{label}&lt;/StatusLabel&gt;
+            &lt;div style={{ flex: 1, minHeight: 0, maxWidth: 520 }}&gt;
+                &lt;PlanList
+                    plans={plans}
+                    stats={stats}
+                    session={session}
+                    onStart={plan =&gt; { setSession(makeSampleSession(plan)); setLabel(`Started: ${plan.name}`); }}
+                    onResume={() =&gt; setLabel(&quot;Resumed&quot;)}
+                    onStop={() =&gt; { setSession(null); setLabel(&quot;Stopped&quot;); }}
+                    onEdit={i =&gt; setLabel(`Edit plan #${i}`)}
+                    onNew={() =&gt; setLabel(&quot;New plan&quot;)}
+                    onDelete={id =&gt; { setPlans(p =&gt; p.filter(pl =&gt; pl.id !== id)); setLabel(`Deleted: ${id}`); }}
+                    onImport={data =&gt; { setPlans(data); setLabel(`Imported ${data.length} plans`); }}
+                /&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    );
+}
+
+export const Story01 = {
+    name: &quot;Plan List&quot;,
+    render: () =&gt; &lt;PlanListWrapper /&gt;,
+};
+
+// ── Story 02 — Active Workout ──────────────────────────────────
+
+function ActiveWorkoutWrapper() {
+    const plan = SAMPLE_PLANS[0];
+    const [session, setSession] = useState(() =&gt; makeSampleSession(plan));
+    const [label, setLabel]     = useState(&quot;In progress&quot;);
+
+    if (!session) {
+        return (
+            &lt;div style={{ padding: 24, fontFamily: &quot;monospace&quot;, color: &quot;var(--accent)&quot; }}&gt;
+                Workout finished / stopped.{&quot; &quot;}
+                &lt;button
+                    style={{ marginLeft: 8, cursor: &quot;pointer&quot;, fontFamily: &quot;monospace&quot; }}
+                    onClick={() =&gt; { setSession(makeSampleSession(plan)); setLabel(&quot;In progress&quot;); }}
+                &gt;
+                    Restart
+                &lt;/button&gt;
+            &lt;/div&gt;
+        );
+    }
+
+    return (
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, height: &quot;100%&quot; }}&gt;
+            &lt;StatusLabel&gt;{label}&lt;/StatusLabel&gt;
+            &lt;div style={{ flex: 1, minHeight: 0, maxWidth: 420 }}&gt;
+                &lt;ActiveWorkout
+                    plan={plan}
+                    session={session}
+                    onSessionChange={s =&gt; { setSession(s); setLabel(&quot;Session updated&quot;); }}
+                    onBack={() =&gt; setLabel(&quot;Back to list&quot;)}
+                    onFinish={() =&gt; { setSession(null); setLabel(&quot;Finished!&quot;); }}
+                    onReset={() =&gt; { setSession(makeSampleSession(plan)); setLabel(&quot;Reset&quot;); }}
+                    onEdit={() =&gt; setLabel(&quot;Edit plan&quot;)}
+                /&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    );
+}
+
+export const Story02 = {
+    name: &quot;Active Workout&quot;,
+    render: () =&gt; &lt;ActiveWorkoutWrapper /&gt;,
+};
+
+// ── Story 03 — Plan Editor (edit existing) ────────────────────
+
+function PlanEditorWrapper({ plan, label: initialLabel }) {
+    const [label, setLabel] = useState(initialLabel);
+
+    return (
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, height: &quot;100%&quot; }}&gt;
+            &lt;StatusLabel&gt;{label}&lt;/StatusLabel&gt;
+            &lt;div style={{ flex: 1, minHeight: 0, maxWidth: 480 }}&gt;
+                &lt;PlanEditor
+                    plan={plan}
+                    onSave={saved =&gt; setLabel(`Saved: &quot;${saved.name}&quot; — ${saved.exercises.length} exercises`)}
+                    onCancel={() =&gt; setLabel(&quot;Cancelled&quot;)}
+                    isFromActive={false}
+                /&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    );
+}
+
+export const Story03 = {
+    name: &quot;Plan Editor — Edit&quot;,
+    render: () =&gt; &lt;PlanEditorWrapper plan={SAMPLE_PLANS[0]} label=&quot;Edit existing plan&quot; /&gt;,
+};
+
+// ── Story 04 — Plan Editor (new blank) ────────────────────────
+
+export const Story04 = {
+    name: &quot;Plan Editor — New&quot;,
+    render: () =&gt; &lt;PlanEditorWrapper plan={null} label=&quot;New plan (blank)&quot; /&gt;,
+};
+
+// ── Shared helper ──────────────────────────────────────────────
+
+function StatusLabel({ children }) {
+    return (
+        &lt;div style={{
+            fontFamily: &quot;monospace&quot;,
+            fontSize: 11,
+            color: &quot;var(--text-lo)&quot;,
+            marginBottom: 6,
+            letterSpacing: 2,
+            textTransform: &quot;uppercase&quot;,
+        }}&gt;
+            {children}
+        &lt;/div&gt;
+    );
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { ActiveWorkout, PlanEditor, PlanList } from '@mymusic/mf-workout';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Plan List</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story01 = () =&gt; &lt;PlanListWrapper /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Active Workout</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story02 = () =&gt; &lt;ActiveWorkoutWrapper /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Plan Editor — Edit</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story03 = () =&gt; &lt;PlanEditorWrapper plan={SAMPLE_PLANS[0]} label=&quot;Edit existing plan&quot; /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Plan Editor — New</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story04 = () =&gt; &lt;PlanEditorWrapper plan={null} label=&quot;New plan (blank)&quot; /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+    </div>
+    <div class="error-groups" role="region" aria-label="API error groups">
+        <section class="group">
+          <input id="no-component-found-toggle" class="group-tg" type="checkbox" hidden />
+          <label for="no-component-found-toggle" class="group-header">
+            <span class="caret">▸</span>
+            <span class="group-title">No component found</span>
+            <span class="group-count">3</span>
+          </label>
+          <div class="group-cards">
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="DesignSystem">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> DesignSystem</h2>
+      <div class="badges">
+        <label for="c-error-0-design-system-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-0-design-system-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-0-design-system-stories" class="badge ok as-toggle">1 story</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="../packages/design-system/src/DesignSystem.stories.jsx">design-system · ../packages/design-system/src/DesignSystem.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-0-design-system-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-0-design-system-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-0-design-system-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+../packages/design-system/src/DesignSystem.stories.jsx: (15:0)
+&gt; 15 | export default {
+     | ^
+
+../packages/design-system/src/DesignSystem.stories.jsx:
+import { useState } from &quot;react&quot;;
+import { THEMES } from &quot;@mymusic/design-system/themes&quot;;
+import { EXERCISE_ICONS } from &quot;@mymusic/design-system/icons&quot;;
+import { ThemeSwitcher, SmallButton, Button } from &quot;@mymusic/design-system/components&quot;;
+import {
+    AddIcon, ChevronDownIcon, ChevronLeftIcon, ChevronUpIcon,
+    CloseIcon, DeleteIcon, DumbbellIcon, EditIcon, ExportIcon,
+    FolderIcon, ForwardIcon, ImportIcon, NextIcon, PauseIcon,
+    PencilIcon, PlayIcon, PrevIcon, ResetIcon, RewindIcon,
+    SampleIcon, SearchIcon, ShuffleIcon, NormalPlayIcon, StopIcon,
+    UploadIcon, VolumeHighIcon, VolumeLowIcon, VolumeOffIcon, 
+    EXERCISE_ICON_COMPONENTS,
+} from &quot;@mymusic/design-system/icons&quot;;
+
+export default {
+    title: &quot;Design System&quot;,
+};
+
+// ── Colour groups ──────────────────────────────────────────────
+
+const COLOUR_GROUPS = [
+    {
+        label: &quot;Surface&quot;,
+        vars: [&quot;--bg&quot;, &quot;--bg-panel&quot;, &quot;--bg-panel2&quot;, &quot;--bg-inset&quot;, &quot;--bg-pl-header&quot;],
+    },
+    {
+        label: &quot;Accent&quot;,
+        vars: [&quot;--accent&quot;, &quot;--accent-dim&quot;, &quot;--accent-glow&quot;],
+    },
+    {
+        label: &quot;Border&quot;,
+        vars: [&quot;--border-dim&quot;, &quot;--border-mid&quot;, &quot;--border-glow&quot;],
+    },
+    {
+        label: &quot;Button&quot;,
+        vars: [&quot;--btn-face&quot;, &quot;--btn-hover&quot;, &quot;--btn-border&quot;, &quot;--btn-active&quot;],
+    },
+    {
+        label: &quot;Text&quot;,
+        vars: [&quot;--text-hi&quot;, &quot;--text-mid&quot;, &quot;--text-lo&quot;],
+    },
+    {
+        label: &quot;Status&quot;,
+        vars: [&quot;--green&quot;, &quot;--red&quot;, &quot;--yellow&quot;],
+    },
+    {
+        label: &quot;Playlist&quot;,
+        vars: [&quot;--pl-item-hover&quot;, &quot;--pl-item-border&quot;, &quot;--pl-item-active&quot;],
+    },
+    {
+        label: &quot;Visualizer&quot;,
+        vars: [&quot;--viz-bg&quot;, &quot;--viz-bar-lo&quot;, &quot;--viz-bar-mid&quot;, &quot;--viz-bar-hi&quot;, &quot;--viz-bar-peak&quot;, &quot;--viz-line&quot;, &quot;--viz-glow&quot;],
+    },
+    {
+        label: &quot;Misc&quot;,
+        vars: [&quot;--scrollbar-track&quot;, &quot;--scrollbar-thumb&quot;, &quot;--slider-track&quot;, &quot;--eq-negative&quot;],
+    },
+];
+
+// ── Icons list ─────────────────────────────────────────────────
+
+const ICONS = [
+    { name: &quot;Add&quot;,         Icon: AddIcon },
+    { name: &quot;ChevronDown&quot;, Icon: ChevronDownIcon },
+    { name: &quot;ChevronLeft&quot;, Icon: ChevronLeftIcon },
+    { name: &quot;ChevronUp&quot;,   Icon: ChevronUpIcon },
+    { name: &quot;Close&quot;,       Icon: CloseIcon },
+    { name: &quot;Delete&quot;,      Icon: DeleteIcon },
+    { name: &quot;Dumbbell&quot;,    Icon: DumbbellIcon },
+    { name: &quot;Edit&quot;,        Icon: EditIcon },
+    { name: &quot;Export&quot;,      Icon: ExportIcon },
+    { name: &quot;Folder&quot;,      Icon: FolderIcon },
+    { name: &quot;Forward&quot;,     Icon: ForwardIcon },
+    { name: &quot;Import&quot;,      Icon: ImportIcon },
+    { name: &quot;Next&quot;,        Icon: NextIcon },
+    { name: &quot;Pause&quot;,       Icon: PauseIcon },
+    { name: &quot;Pencil&quot;,      Icon: PencilIcon },
+    { name: &quot;Play&quot;,        Icon: PlayIcon },
+    { name: &quot;Prev&quot;,        Icon: PrevIcon },
+    { name: &quot;Reset&quot;,       Icon: ResetIcon },
+    { name: &quot;Rewind&quot;,      Icon: RewindIcon },
+    { name: &quot;Sample&quot;,      Icon: SampleIcon },
+    { name: &quot;Search&quot;,      Icon: SearchIcon },
+    { name: &quot;Shuffle&quot;,     Icon: ShuffleIcon },
+    { name: &quot;NormalPlay&quot;,  Icon: NormalPlayIcon },
+    { name: &quot;Stop&quot;,        Icon: StopIcon },
+    { name: &quot;Upload&quot;,      Icon: UploadIcon },
+    { name: &quot;VolumeHigh&quot;,  Icon: VolumeHighIcon },
+    { name: &quot;VolumeLow&quot;,   Icon: VolumeLowIcon },
+    { name: &quot;VolumeOff&quot;,   Icon: VolumeOffIcon },
+];
+
+// ── Shared sub-components ──────────────────────────────────────
+
+function Section({ title, children }) {
+    return (
+        &lt;div style={{ marginBottom: 40 }}&gt;
+            &lt;div style={{
+                fontFamily: &quot;var(--font-mono)&quot;,
+                fontSize: 10,
+                letterSpacing: 3,
+                textTransform: &quot;uppercase&quot;,
+                color: &quot;var(--text-hi)&quot;,
+                borderBottom: &quot;1px solid var(--border-dim)&quot;,
+                paddingBottom: 6,
+                marginBottom: 16,
+            }}&gt;
+                {title}
+            &lt;/div&gt;
+            {children}
+        &lt;/div&gt;
+    );
+}
+
+function GroupLabel({ children }) {
+    return (
+        &lt;div style={{
+            fontFamily: &quot;var(--font-mono)&quot;,
+            fontSize: 10,
+            letterSpacing: 2,
+            textTransform: &quot;uppercase&quot;,
+            color: &quot;var(--text-hi)&quot;,
+            marginBottom: 8,
+            marginTop: 16,
+        }}&gt;
+            {children}
+        &lt;/div&gt;
+    );
+}
+
+// ── Story ──────────────────────────────────────────────────────
+
+function DesignSystemPage({ theme, setTheme }) {
+    return (
+        &lt;div data-theme={theme} style={{
+            background: &quot;var(--bg-panel)&quot;,
+            minHeight: &quot;100%&quot;,
+            padding: &quot;24px 32px&quot;,
+            boxSizing: &quot;border-box&quot;,
+            fontFamily: &quot;var(--font-mono)&quot;,
+        }}&gt;
+
+            {/* ── Theme switcher ── */}
+            &lt;div style={{
+                display: &quot;flex&quot;,
+                flexDirection: &quot;column&quot;,
+                alignItems: &quot;center&quot;,
+                gap: 20,
+                marginBottom: 32,
+                textAlign: &quot;center&quot;
+            }}&gt;
+                &lt;span style={{
+                    fontSize: 18,
+                    fontWeight: 700,
+                    letterSpacing: 4,
+                    color: &quot;var(--accent)&quot;,
+                    textShadow: &quot;var(--accent-glow)&quot;,
+                    textTransform: &quot;uppercase&quot;
+                }}&gt;
+                    Design System
+                &lt;/span&gt;
+
+                &lt;div style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: 12 }}&gt;
+                    &lt;span style={{ fontSize: 10, letterSpacing: 2, color: &quot;var(--text-lo)&quot;, textTransform: &quot;uppercase&quot; }}&gt;
+                        Theme
+                    &lt;/span&gt;
+                    &lt;ThemeSwitcher theme={theme} onTheme={setTheme} /&gt;
+                &lt;/div&gt;
+
+                &lt;div style={{
+                    display: &quot;flex&quot;,
+                    gap: 6,
+                    flexWrap: &quot;wrap&quot;,
+                    justifyContent: &quot;center&quot;,
+                    maxWidth: 450
+                }}&gt;
+                    {THEMES.map(t =&gt; (
+                        &lt;button
+                            key={t.id}
+                            onClick={() =&gt; setTheme(t.id)}
+                            style={{
+                                padding: &quot;4px 10px&quot;,
+                                fontSize: 9,
+                                fontFamily: &quot;var(--font-mono)&quot;,
+                                letterSpacing: 1,
+                                border: &quot;1px solid var(--border-dim)&quot;,
+                                borderRadius: 4,
+                                background: t.id === theme ? &quot;var(--accent-dim)&quot; : &quot;var(--btn-face)&quot;,
+                                color: t.id === theme ? &quot;var(--accent)&quot; : &quot;var(--text-lo)&quot;,
+                                cursor: &quot;pointer&quot;,
+                                textTransform: &quot;uppercase&quot;,
+                                transition: &quot;all 0.2s ease&quot;
+                            }}
+                        &gt;
+                            {t.label}
+                        &lt;/button&gt;
+                    ))}
+                &lt;/div&gt;
+            &lt;/div&gt;
+
+            {/* ── Colours ── */}
+            &lt;Section title=&quot;Colours&quot;&gt;
+                &lt;div style={{
+                    display: &quot;flex&quot;,
+                    flexWrap: &quot;wrap&quot;,
+                    gap: 32,
+                    alignItems: &quot;flex-start&quot;
+                }}&gt;
+                    {COLOUR_GROUPS.map(group =&gt; (
+                        &lt;div key={group.label} style={{ flex: &quot;0 1 auto&quot; }}&gt;
+                            &lt;GroupLabel&gt;{group.label}&lt;/GroupLabel&gt;
+                            &lt;div style={{
+                                display: &quot;flex&quot;,
+                                flexWrap: &quot;wrap&quot;,
+                                gap: 12,
+                                maxWidth: &quot;fit-content&quot;
+                            }}&gt;
+                                {group.vars.map(v =&gt; (
+                                    &lt;div key={v} style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, alignItems: &quot;center&quot;, gap: 6 }}&gt;
+                                        &lt;div style={{
+                                            width: 48,
+                                            height: 48,
+                                            borderRadius: 8,
+                                            background: v === &quot;--accent-glow&quot; ? &quot;var(--bg-inset)&quot; : `var(${v})`,
+                                            border: &quot;1px solid var(--border-dim)&quot;,
+                                            boxShadow: v === &quot;--accent-glow&quot; ? `var(${v})` : &quot;none&quot;,
+                                            flexShrink: 0,
+                                        }} /&gt;
+                                        &lt;span style={{
+                                            fontSize: 9,
+                                            color: &quot;var(--text-hi)&quot;,
+                                            letterSpacing: 0.5,
+                                            textAlign: &quot;center&quot;,
+                                            maxWidth: 60,
+                                            wordBreak: &quot;break-word&quot;
+                                        }}&gt;
+                                            {v.replace(&quot;--&quot;, &quot;&quot;)}
+                                        &lt;/span&gt;
+                                    &lt;/div&gt;
+                                ))}
+                            &lt;/div&gt;
+                        &lt;/div&gt;
+                    ))}
+                &lt;/div&gt;
+            &lt;/Section&gt;
+
+            &lt;div style={{
+                display: &quot;flex&quot;,
+                flexWrap: &quot;wrap&quot;,
+                gap: &quot;32px&quot;,
+                alignItems: &quot;flex-start&quot;
+            }}&gt;
+                {/* ── Typography ── */}
+                &lt;Section title=&quot;Typography&quot;&gt;
+                    &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, gap: 12 }}&gt;
+                        {[
+                            { label: &quot;Heading&quot;, style: { fontSize: 20, fontWeight: 700, letterSpacing: 4, color: &quot;var(--accent)&quot;, textShadow: &quot;var(--accent-glow)&quot;, textTransform: &quot;uppercase&quot; } },
+                            { label: &quot;Subheading&quot;, style: { fontSize: 14, fontWeight: 600, letterSpacing: 2, color: &quot;var(--accent)&quot;, textTransform: &quot;uppercase&quot; } },
+                            { label: &quot;Body mono&quot;, style: { fontSize: 12, color: &quot;var(--text-mid)&quot;, letterSpacing: 1 } },
+                            { label: &quot;Label&quot;, style: { fontSize: 10, letterSpacing: 2, textTransform: &quot;uppercase&quot;, color: &quot;var(--text-lo)&quot; } },
+                            { label: &quot;Hi text&quot;, style: { fontSize: 13, color: &quot;var(--text-hi)&quot;, fontWeight: 600 } },
+                            { label: &quot;Lo text&quot;, style: { fontSize: 11, color: &quot;var(--text-lo)&quot; } },
+                        ].map(({ label, style }) =&gt; (
+                            &lt;div key={label} style={{ display: &quot;flex&quot;, alignItems: &quot;baseline&quot;, gap: 16 }}&gt;
+                                &lt;span style={{ fontSize: 9, color: &quot;var(--text-hi)&quot;, letterSpacing: 1, textTransform: &quot;uppercase&quot;, width: 80, flexShrink: 0 }}&gt;{label}&lt;/span&gt;
+                                &lt;span style={{ fontFamily: &quot;var(--font-mono)&quot;, ...style }}&gt;The quick brown fox&lt;/span&gt;
+                            &lt;/div&gt;
+                        ))}
+                    &lt;/div&gt;
+                &lt;/Section&gt;
+
+                {/* ── Buttons ── */}
+                &lt;Section title=&quot;Buttons&quot;&gt;
+                    &lt;div style={{ display: &quot;flex&quot;, flexWrap: &quot;wrap&quot;, gap: 8, alignItems: &quot;center&quot;, maxWidth: &quot;400px&quot; }}&gt;
+                        &lt;Button&gt;Default&lt;/Button&gt;
+                        &lt;Button variant=&quot;active&quot;&gt;Active&lt;/Button&gt;
+                        &lt;Button variant=&quot;danger&quot;&gt;Danger&lt;/Button&gt;
+                        &lt;Button disabled&gt;Disabled&lt;/Button&gt;
+                        &lt;Button variant=&quot;icon&quot;&gt;&lt;PlayIcon /&gt;&lt;/Button&gt;
+                        &lt;Button variant=&quot;icon&quot;&gt;&lt;PauseIcon /&gt;&lt;/Button&gt;
+                        &lt;Button variant=&quot;danger&quot;&gt;&lt;DeleteIcon /&gt;&lt;/Button&gt;
+                        &lt;Button variant=&quot;icon&quot; disabled&gt;&lt;StopIcon /&gt;&lt;/Button&gt;
+                        &lt;Button className=&quot;theme-cycle-btn&quot;&gt;◑ &lt;span className=&quot;btn-label&quot;&gt;Theme&lt;/span&gt;&lt;/Button&gt;
+                    &lt;/div&gt;
+                &lt;/Section&gt;
+
+                {/* ── Small Buttons ── */}
+                &lt;Section title=&quot;Small Buttons&quot;&gt;
+                    &lt;div style={{ display: &quot;flex&quot;, flexWrap: &quot;wrap&quot;, gap: 5, maxWidth: &quot;400px&quot; }}&gt;
+                        &lt;SmallButton&gt;Default&lt;/SmallButton&gt;
+                        &lt;SmallButton active&gt;Active&lt;/SmallButton&gt;
+                        &lt;SmallButton disabled&gt;Disabled&lt;/SmallButton&gt;
+                        &lt;SmallButton&gt;&lt;PlayIcon /&gt;With Icon&lt;/SmallButton&gt;
+                        &lt;SmallButton&gt;&lt;UploadIcon /&gt;Add Files&lt;/SmallButton&gt;
+                        &lt;SmallButton&gt;&lt;DeleteIcon /&gt;Clear&lt;/SmallButton&gt;
+                    &lt;/div&gt;
+                    &lt;div style={{ display: &quot;flex&quot;, flexWrap: &quot;wrap&quot;, gap: 5, maxWidth: &quot;400px&quot;, marginTop: 12 }}&gt;
+                        &lt;SmallButton size=&quot;lg&quot;&gt;&lt;UploadIcon /&gt;Open (lg)&lt;/SmallButton&gt;
+                        &lt;SmallButton size=&quot;lg&quot; active&gt;&lt;ShuffleIcon /&gt;Shuffle (lg)&lt;/SmallButton&gt;
+                        &lt;SmallButton size=&quot;lg&quot; disabled&gt;Disabled (lg)&lt;/SmallButton&gt;
+                    &lt;/div&gt;
+                &lt;/Section&gt;
+
+                {/* ── Inputs ── */}
+                &lt;Section title=&quot;Inputs&quot;&gt;
+                    &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, gap: 12 }}&gt;
+                        {[
+                            { label: &quot;Default input&quot;, content: &lt;input className=&quot;input&quot; placeholder=&quot;Placeholder…&quot; style={{ width: 200 }} /&gt; },
+                            { label: &quot;Large input&quot;, content: &lt;input className=&quot;input input--lg&quot; placeholder=&quot;Placeholder…&quot; style={{ width: 200 }} /&gt; },
+                            { label: &quot;Number&quot;, content: &lt;input className=&quot;input input--num&quot; type=&quot;number&quot; defaultValue={12} /&gt; },
+                            { label: &quot;Focused&quot;, content: &lt;input className=&quot;input&quot; defaultValue=&quot;Focused state&quot; autoFocus style={{ width: 160, borderColor: &quot;var(--border-glow)&quot; }} /&gt; },
+                        ].map(({ label, content }, index) =&gt; (
+                            &lt;div key={index} style={{ display: &quot;flex&quot;, alignItems: &quot;center&quot;, gap: 16 }}&gt;
+                                &lt;span className=&quot;label&quot; style={{ fontSize: 9, color: &quot;var(--text-hi)&quot;, letterSpacing: 1, textTransform: &quot;uppercase&quot;, width: 80, flexShrink: 0 }}&gt;
+                                    {label}
+                                &lt;/span&gt;
+                                {content}
+                            &lt;/div&gt;
+                        ))}
+                    &lt;/div&gt;
+                &lt;/Section&gt;
+
+                {/* ── Radius ── */}
+                &lt;Section title=&quot;Border Radius&quot;&gt;
+                    &lt;div style={{ display: &quot;flex&quot;, gap: 16, alignItems: &quot;center&quot; }}&gt;
+                        {[[&quot;--radius-sm&quot;, &quot;sm&quot;, &quot;6px&quot;], [&quot;--radius-md&quot;, &quot;md&quot;, &quot;10px&quot;], [&quot;--radius-lg&quot;, &quot;lg&quot;, &quot;16px&quot;]].map(([v, label, fallback]) =&gt; (
+                            &lt;div key={v} style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, alignItems: &quot;center&quot;, gap: 8 }}&gt;
+                                &lt;div style={{
+                                    width: 64, height: 64,
+                                    background: &quot;var(--bg-inset)&quot;,
+                                    border: &quot;1px solid var(--border-mid)&quot;,
+                                    borderRadius: `var(${v}, ${fallback})`,
+                                }} /&gt;
+                                &lt;span style={{ fontSize: 9, color: &quot;var(--text-hi)&quot;, letterSpacing: 1 }}&gt;{label} · {fallback}&lt;/span&gt;
+                            &lt;/div&gt;
+                        ))}
+                    &lt;/div&gt;
+                &lt;/Section&gt;
+            &lt;/div&gt;
+
+            {/* ── Icons ── */}
+            &lt;Section title={`Icons (${ICONS.length})`}&gt;
+                &lt;div style={{ display: &quot;flex&quot;, flexWrap: &quot;wrap&quot;, gap: 4 }}&gt;
+                    {ICONS.map(({ name, Icon }) =&gt; (
+                        &lt;div key={name} style={{
+                            display: &quot;flex&quot;, flexDirection: &quot;column&quot;, alignItems: &quot;center&quot;, gap: 6,
+                            padding: &quot;10px 8px&quot;,
+                            background: &quot;var(--bg-inset)&quot;,
+                            border: &quot;1px solid var(--border-dim)&quot;,
+                            borderRadius: &quot;var(--radius-sm)&quot;,
+                            width: 72,
+                        }}&gt;
+                            &lt;div style={{ color: &quot;var(--accent)&quot;, width: 20, height: 20, display: &quot;flex&quot;, alignItems: &quot;center&quot;, justifyContent: &quot;center&quot; }}&gt;
+                                &lt;Icon size={18} /&gt;
+                            &lt;/div&gt;
+                            &lt;span style={{ fontSize: 8, color: &quot;var(--text-hi)&quot;, letterSpacing: 0.5, textAlign: &quot;center&quot;, lineHeight: 1.3 }}&gt;
+                                {name}
+                            &lt;/span&gt;
+                        &lt;/div&gt;
+                    ))}
+                &lt;/div&gt;
+            &lt;/Section&gt;
+
+            {/* ── Exercise Icons ── */}
+            &lt;Section title={`Exercise Icons (${EXERCISE_ICONS.length})`}&gt;
+                &lt;div style={{ display: &quot;flex&quot;, flexWrap: &quot;wrap&quot;, gap: 4 }}&gt;
+                    {EXERCISE_ICONS.map(({ id, label }) =&gt; {
+                        const Icon = EXERCISE_ICON_COMPONENTS[id];
+                        return (
+                            &lt;div key={id} style={{
+                                display: &quot;flex&quot;,
+                                flexDirection: &quot;column&quot;,
+                                alignItems: &quot;center&quot;,
+                                justifyContent: &quot;center&quot;,
+                                gap: 6,
+                                padding: &quot;10px 8px&quot;,
+                                background: &quot;var(--bg-inset)&quot;,
+                                border: &quot;1px solid var(--border-dim)&quot;,
+                                borderRadius: &quot;var(--radius-sm)&quot;,
+                                width: 120,
+                                height: 100
+                            }}&gt;
+                                &lt;div style={{ color: &quot;var(--accent)&quot;, width: 50, height: 50, display: &quot;flex&quot;, alignItems: &quot;center&quot;, justifyContent: &quot;center&quot; }}&gt;
+                                    {Icon &amp;&amp; &lt;Icon size={42} /&gt;}
+                                &lt;/div&gt;
+                                &lt;span style={{ fontSize: 8, color: &quot;var(--text-hi)&quot;, letterSpacing: 0.5, textAlign: &quot;center&quot;, lineHeight: 1.3 }}&gt;
+                                    {label}
+                                &lt;/span&gt;
+                            &lt;/div&gt;
+                        );
+                    })}
+                &lt;/div&gt;
+            &lt;/Section&gt;
+
+        &lt;/div&gt;
+    );
+}
+
+export const Story01 = {
+    name: &quot;All tokens&quot;,
+    render: (args) =&gt; {
+        return &lt;DesignSystemPage {...args} /&gt;;
+    },
+};
+
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { Button, SmallButton, ThemeSwitcher } from '@mymusic/design-system/components';
+import { DeleteIcon, PauseIcon, PlayIcon, ShuffleIcon, StopIcon, UploadIcon } from '@mymusic/design-system/icons';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">All tokens</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story01 = () =&gt; {
+    return &lt;DesignSystemPage /&gt;;
+};</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Map">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Map</h2>
+      <div class="badges">
+        <label for="c-error-1-map-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-1-map-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-1-map-stories" class="badge ok as-toggle">3 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="../packages/mf-map/src/Map.stories.jsx">map · ../packages/mf-map/src/Map.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-1-map-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-1-map-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-1-map-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+../packages/mf-map/src/Map.stories.jsx: (17:0)
+&gt; 17 | export default { title: &quot;Map&quot; };
+     | ^
+
+../packages/mf-map/src/Map.stories.jsx:
+/**
+ * @mymusic/mf-map — Storybook stories
+ *
+ * All stories mount the real Map component with a mocked navigator.geolocation
+ * that emits a fixed GPS position (Porto, PT). No UI is duplicated here —
+ * if the component changes, the stories stay valid automatically.
+ *
+ * Stories:
+ *   01 — Error / GPS denied   (mock fires the error callback immediately)
+ *   02 — Idle &amp; Checkpoints   (mock emits a fix, map loads, checkpoints clickable)
+ *   03 — Tracking             (same as 02 + &quot;Simulate movement&quot; button)
+ */
+
+import { useRef } from &quot;react&quot;;
+import MapShell from &quot;./MapShell.jsx&quot;;
+
+export default { title: &quot;Map&quot; };
+
+// ─── Shared mock helpers ──────────────────────────────────────────────────────
+
+const PORTO_LAT = 41.1579;
+const PORTO_LNG = -8.6291;
+
+function makePos(latitude, longitude) {
+    return {
+        coords: {
+            latitude, longitude,
+            accuracy: 8, speed: 4.2, heading: 45,
+            altitude: null, altitudeAccuracy: null,
+        },
+        timestamp: Date.now(),
+    };
+}
+
+/**
+ * Installs a fake navigator.geolocation and returns a handle to fire
+ * additional position updates (_fire) or a geo error (_error).
+ *
+ * @param {{ mode: &quot;ok&quot; | &quot;denied&quot; | &quot;timeout&quot;, lat?: number, lng?: number }} opts
+ */
+function installGeoMock({ mode = &quot;ok&quot;, lat = PORTO_LAT, lng = PORTO_LNG } = {}) {
+    const watchers  = new Map();
+    const errCbs    = new Map();
+    let   watchId   = 0;
+
+    const geo = {
+        _fire(latitude, longitude) {
+            watchers.forEach(cb =&gt; cb(makePos(latitude, longitude)));
+        },
+        _error(code) {
+            errCbs.forEach(cb =&gt; cb({ code }));
+        },
+        getCurrentPosition(success, error) {
+            if (mode === &quot;ok&quot;) setTimeout(() =&gt; success(makePos(lat, lng)), 120);
+            else               setTimeout(() =&gt; error?.({ code: mode === &quot;denied&quot; ? 1 : 3 }), 300);
+        },
+        watchPosition(success, error, _opts) {
+            const id = ++watchId;
+            watchers.set(id, success);
+            errCbs.set(id, error);
+            if (mode === &quot;ok&quot;) {
+                setTimeout(() =&gt; success(makePos(lat, lng)), 200);
+            } else {
+                setTimeout(() =&gt; error?.({ code: mode === &quot;denied&quot; ? 1 : 3 }), 400);
+            }
+            return id;
+        },
+        clearWatch(id) { watchers.delete(id); errCbs.delete(id); },
+    };
+
+    Object.defineProperty(navigator, &quot;geolocation&quot;, {
+        value: geo, configurable: true, writable: true,
+    });
+
+    return geo;
+}
+
+// ─── Story wrapper ────────────────────────────────────────────────────────────
+
+function StoryLabel({ children }) {
+    return (
+        &lt;div style={{
+            fontFamily: &quot;monospace&quot;, fontSize: 11,
+            color: &quot;var(--text-lo)&quot;, letterSpacing: 2,
+            textTransform: &quot;uppercase&quot;, marginBottom: 8,
+        }}&gt;
+            {children}
+        &lt;/div&gt;
+    );
+}
+
+function MapFrame({ children }) {
+    return (
+        &lt;div style={{ position: &quot;relative&quot;, width: &quot;100%&quot;, height: 540, borderRadius: 8, overflow: &quot;hidden&quot; }}&gt;
+            {children}
+        &lt;/div&gt;
+    );
+}
+
+function SimulateBtn({ onClick }) {
+    return (
+        &lt;button
+            onClick={onClick}
+            style={{
+                alignSelf: &quot;flex-start&quot;, marginTop: 8,
+                padding: &quot;6px 14px&quot;, borderRadius: 6,
+                border: &quot;1px solid var(--accent)&quot;, background: &quot;transparent&quot;,
+                color: &quot;var(--accent)&quot;, fontFamily: &quot;monospace&quot;,
+                fontSize: 12, cursor: &quot;pointer&quot;,
+            }}
+        &gt;
+            ↑ Simulate movement (~30 m north)
+        &lt;/button&gt;
+    );
+}
+
+// ─── Story 01 — Error / GPS denied ───────────────────────────────────────────
+
+// Mock installed at module level so it&#39;s in place before Map mounts
+installGeoMock({ mode: &quot;denied&quot; });
+
+function ErrorStory() {
+    return (
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot; }}&gt;
+            &lt;StoryLabel&gt;Real component · GPS permission denied&lt;/StoryLabel&gt;
+            &lt;MapFrame&gt;&lt;MapShell /&gt;&lt;/MapFrame&gt;
+        &lt;/div&gt;
+    );
+}
+
+export const Story01 = {
+    name: &quot;01 — Error / GPS denied&quot;,
+    render: () =&gt; { installGeoMock({ mode: &quot;denied&quot; }); return &lt;ErrorStory /&gt;; },
+};
+
+// ─── Story 02 — Idle &amp; Checkpoints ───────────────────────────────────────────
+// Map loads at Porto. Click anywhere on the map to place checkpoints;
+// click a pin to remove it. Start button is live.
+
+function IdleStory() {
+    return (
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot; }}&gt;
+            &lt;StoryLabel&gt;Real component · GPS mocked at Porto · click map to add checkpoints&lt;/StoryLabel&gt;
+            &lt;MapFrame&gt;&lt;MapShell /&gt;&lt;/MapFrame&gt;
+        &lt;/div&gt;
+    );
+}
+
+export const Story02 = {
+    name: &quot;02 — Idle &amp; Checkpoints&quot;,
+    render: () =&gt; { installGeoMock({ mode: &quot;ok&quot; }); return &lt;IdleStory /&gt;; },
+};
+
+// ─── Story 03 — Tracking ─────────────────────────────────────────────────────
+// Same as Story 02 but exposes a &quot;Simulate movement&quot; button that fires a new
+// GPS fix ~30 m north so distance, speed and polyline update while tracking.
+
+function TrackingStory() {
+    const geoRef    = useRef(null);
+    const offsetRef = useRef(0);
+
+    if (!geoRef.current) {
+        geoRef.current = installGeoMock({ mode: &quot;ok&quot; });
+    }
+
+    function simulateMovement() {
+        offsetRef.current += 0.00027; // ≈ 30 m per tap
+        geoRef.current._fire(
+            PORTO_LAT + offsetRef.current,
+            PORTO_LNG + (Math.random() - 0.5) * 0.00005,
+        );
+    }
+
+    return (
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot; }}&gt;
+            &lt;StoryLabel&gt;Real component · press Start then simulate movement&lt;/StoryLabel&gt;
+            &lt;MapFrame&gt;&lt;MapShell /&gt;&lt;/MapFrame&gt;
+            &lt;SimulateBtn onClick={simulateMovement} /&gt;
+        &lt;/div&gt;
+    );
+}
+
+export const Story03 = {
+    name: &quot;03 — Tracking&quot;,
+    render: () =&gt; &lt;TrackingStory /&gt;,
+};
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { MapShell } from '@mymusic/mf-map';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">01 — Error / GPS denied</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story01 = () =&gt; { installGeoMock({ mode: &quot;denied&quot; }); return &lt;ErrorStory /&gt;; };</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">02 — Idle &amp; Checkpoints</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story02 = () =&gt; { installGeoMock({ mode: &quot;ok&quot; }); return &lt;IdleStory /&gt;; };</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">03 — Tracking</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story03 = () =&gt; &lt;TrackingStory /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article>
+<article
+  
+  class="card 
+  has-error
+  has-info
+  no-story-error
+  no-story-warning
+  
+  no-doc-error"
+  role="listitem"
+  aria-label="Workout">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-err"></span> Workout</h2>
+      <div class="badges">
+        <label for="c-error-2-workout-err" class="badge err as-toggle">API error</label>
+        <label for="c-error-2-workout-info" class="badge info as-toggle">1 info</label>
+        <label for="c-error-2-workout-stories" class="badge ok as-toggle">4 stories</label>
+        
+        
+      </div>
+    </div>
+    <div class="meta" title="../packages/mf-workout/src/Workout.stories.jsx">workout · ../packages/mf-workout/src/Workout.stories.jsx</div>
+    
+    
+    
+  </div>
+
+  <!-- ⬇️ Hidden toggles must be siblings BEFORE .panels -->
+  <input id="c-error-2-workout-err" class="tg tg-err" type="checkbox" hidden />
+  <input id="c-error-2-workout-info" class="tg tg-info" type="checkbox" hidden />
+  <input id="c-error-2-workout-stories" class="tg tg-stories" type="checkbox" hidden />
+  
+  
+  
+
+  <div class="panels">
+    
+        <div class="panel panel-err">
+          
+    <div class="note err">
+      <div class="note-title">API error</div>
+      <div class="note-body"><pre><code>We could not detect the component from your story file. Specify meta.component.
+../packages/mf-workout/src/Workout.stories.jsx: (6:0)
+&gt; 6 | export default {
+    | ^
+
+../packages/mf-workout/src/Workout.stories.jsx:
+import { useState } from &quot;react&quot;;
+import { PlanList } from &quot;./PlanList.jsx&quot;;
+import { PlanEditor } from &quot;./PlanEditor.jsx&quot;;
+import { ActiveWorkout } from &quot;./ActiveWorkout.jsx&quot;;
+
+export default {
+    title: &quot;Workout&quot;,
+};
+
+// ── Shared sample data ─────────────────────────────────────────
+
+const SAMPLE_PLANS = [
+    {
+        id: &quot;plan-a&quot;,
+        name: &quot;Workout A — Push&quot;,
+        exercises: [
+            {
+                id: &quot;ex-1&quot;,
+                name: &quot;Bench Press&quot;,
+                sets: [
+                    { id: &quot;s-1a&quot;, reps: 5,  weight: 80,  rest: 180 },
+                    { id: &quot;s-1b&quot;, reps: 5,  weight: 80,  rest: 180 },
+                    { id: &quot;s-1c&quot;, reps: 5,  weight: 80,  rest: 180 },
+                ],
+            },
+            {
+                id: &quot;ex-2&quot;,
+                name: &quot;Overhead Press&quot;,
+                sets: [
+                    { id: &quot;s-2a&quot;, reps: 8, weight: 50, rest: 120 },
+                    { id: &quot;s-2b&quot;, reps: 8, weight: 50, rest: 120 },
+                ],
+            },
+            {
+                id: &quot;ex-3&quot;,
+                name: &quot;Tricep Dips&quot;,
+                sets: [
+                    { id: &quot;s-3a&quot;, reps: 12, weight: null, rest: 60 },
+                    { id: &quot;s-3b&quot;, reps: 12, weight: null, rest: 60 },
+                    { id: &quot;s-3c&quot;, reps: 12, weight: null, rest: 60 },
+                ],
+            },
+        ],
+    },
+    {
+        id: &quot;plan-b&quot;,
+        name: &quot;Workout B — Pull&quot;,
+        exercises: [
+            {
+                id: &quot;ex-4&quot;,
+                name: &quot;Deadlift&quot;,
+                sets: [
+                    { id: &quot;s-4a&quot;, reps: 5, weight: 100, rest: 240 },
+                    { id: &quot;s-4b&quot;, reps: 5, weight: 100, rest: 240 },
+                ],
+            },
+            {
+                id: &quot;ex-5&quot;,
+                name: &quot;Pull-Ups&quot;,
+                sets: [
+                    { id: &quot;s-5a&quot;, reps: 8,  weight: null, rest: 90 },
+                    { id: &quot;s-5b&quot;, reps: 8,  weight: null, rest: 90 },
+                    { id: &quot;s-5c&quot;, reps: 6,  weight: null, rest: 90 },
+                ],
+            },
+        ],
+    },
+    {
+        id: &quot;plan-c&quot;,
+        name: &quot;Cardio &amp; Core&quot;,
+        exercises: [
+            {
+                id: &quot;ex-6&quot;,
+                name: &quot;Plank&quot;,
+                sets: [
+                    { id: &quot;s-6a&quot;, reps: 60, weight: null, rest: 30 },
+                    { id: &quot;s-6b&quot;, reps: 60, weight: null, rest: 30 },
+                ],
+            },
+        ],
+    },
+];
+
+const SAMPLE_STATS = {
+    &quot;plan-a&quot;: 7,
+    &quot;plan-b&quot;: 4,
+};
+
+// Session with the first two sets of the first exercise already done
+function makeSampleSession(plan) {
+    const done = {};
+    plan.exercises.forEach((ex, i) =&gt; {
+        done[ex.id] = ex.sets.map((_, si) =&gt;
+            i === 0 ? si &lt; 2 : false
+        );
+    });
+    return {
+        planId: plan.id,
+        done,
+        activeExId: plan.exercises[0].id,
+        startedAt: Date.now() - 4 * 60 * 1000, // started 4 min ago
+        elapsed: 0,
+    };
+}
+
+// ── Story 01 — Plan List ───────────────────────────────────────
+
+function PlanListWrapper() {
+    const [plans, setPlans] = useState(SAMPLE_PLANS);
+    const [stats]           = useState(SAMPLE_STATS);
+    const [session, setSession] = useState(null);
+    const [label, setLabel] = useState(&quot;Idle&quot;);
+
+    return (
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, height: &quot;100%&quot; }}&gt;
+            &lt;StatusLabel&gt;{label}&lt;/StatusLabel&gt;
+            &lt;div style={{ flex: 1, minHeight: 0, maxWidth: 520 }}&gt;
+                &lt;PlanList
+                    plans={plans}
+                    stats={stats}
+                    session={session}
+                    onStart={plan =&gt; { setSession(makeSampleSession(plan)); setLabel(`Started: ${plan.name}`); }}
+                    onResume={() =&gt; setLabel(&quot;Resumed&quot;)}
+                    onStop={() =&gt; { setSession(null); setLabel(&quot;Stopped&quot;); }}
+                    onEdit={i =&gt; setLabel(`Edit plan #${i}`)}
+                    onNew={() =&gt; setLabel(&quot;New plan&quot;)}
+                    onDelete={id =&gt; { setPlans(p =&gt; p.filter(pl =&gt; pl.id !== id)); setLabel(`Deleted: ${id}`); }}
+                    onImport={data =&gt; { setPlans(data); setLabel(`Imported ${data.length} plans`); }}
+                /&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    );
+}
+
+export const Story01 = {
+    name: &quot;Plan List&quot;,
+    render: () =&gt; &lt;PlanListWrapper /&gt;,
+};
+
+// ── Story 02 — Active Workout ──────────────────────────────────
+
+function ActiveWorkoutWrapper() {
+    const plan = SAMPLE_PLANS[0];
+    const [session, setSession] = useState(() =&gt; makeSampleSession(plan));
+    const [label, setLabel]     = useState(&quot;In progress&quot;);
+
+    if (!session) {
+        return (
+            &lt;div style={{ padding: 24, fontFamily: &quot;monospace&quot;, color: &quot;var(--accent)&quot; }}&gt;
+                Workout finished / stopped.{&quot; &quot;}
+                &lt;button
+                    style={{ marginLeft: 8, cursor: &quot;pointer&quot;, fontFamily: &quot;monospace&quot; }}
+                    onClick={() =&gt; { setSession(makeSampleSession(plan)); setLabel(&quot;In progress&quot;); }}
+                &gt;
+                    Restart
+                &lt;/button&gt;
+            &lt;/div&gt;
+        );
+    }
+
+    return (
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, height: &quot;100%&quot; }}&gt;
+            &lt;StatusLabel&gt;{label}&lt;/StatusLabel&gt;
+            &lt;div style={{ flex: 1, minHeight: 0, maxWidth: 420 }}&gt;
+                &lt;ActiveWorkout
+                    plan={plan}
+                    session={session}
+                    onSessionChange={s =&gt; { setSession(s); setLabel(&quot;Session updated&quot;); }}
+                    onBack={() =&gt; setLabel(&quot;Back to list&quot;)}
+                    onFinish={() =&gt; { setSession(null); setLabel(&quot;Finished!&quot;); }}
+                    onReset={() =&gt; { setSession(makeSampleSession(plan)); setLabel(&quot;Reset&quot;); }}
+                    onEdit={() =&gt; setLabel(&quot;Edit plan&quot;)}
+                /&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    );
+}
+
+export const Story02 = {
+    name: &quot;Active Workout&quot;,
+    render: () =&gt; &lt;ActiveWorkoutWrapper /&gt;,
+};
+
+// ── Story 03 — Plan Editor (edit existing) ────────────────────
+
+function PlanEditorWrapper({ plan, label: initialLabel }) {
+    const [label, setLabel] = useState(initialLabel);
+
+    return (
+        &lt;div style={{ display: &quot;flex&quot;, flexDirection: &quot;column&quot;, height: &quot;100%&quot; }}&gt;
+            &lt;StatusLabel&gt;{label}&lt;/StatusLabel&gt;
+            &lt;div style={{ flex: 1, minHeight: 0, maxWidth: 480 }}&gt;
+                &lt;PlanEditor
+                    plan={plan}
+                    onSave={saved =&gt; setLabel(`Saved: &quot;${saved.name}&quot; — ${saved.exercises.length} exercises`)}
+                    onCancel={() =&gt; setLabel(&quot;Cancelled&quot;)}
+                    isFromActive={false}
+                /&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    );
+}
+
+export const Story03 = {
+    name: &quot;Plan Editor — Edit&quot;,
+    render: () =&gt; &lt;PlanEditorWrapper plan={SAMPLE_PLANS[0]} label=&quot;Edit existing plan&quot; /&gt;,
+};
+
+// ── Story 04 — Plan Editor (new blank) ────────────────────────
+
+export const Story04 = {
+    name: &quot;Plan Editor — New&quot;,
+    render: () =&gt; &lt;PlanEditorWrapper plan={null} label=&quot;New plan (blank)&quot; /&gt;,
+};
+
+// ── Shared helper ──────────────────────────────────────────────
+
+function StatusLabel({ children }) {
+    return (
+        &lt;div style={{
+            fontFamily: &quot;monospace&quot;,
+            fontSize: 11,
+            color: &quot;var(--text-lo)&quot;,
+            marginBottom: 6,
+            letterSpacing: 2,
+            textTransform: &quot;uppercase&quot;,
+        }}&gt;
+            {children}
+        &lt;/div&gt;
+    );
+}
+</code></pre></div>
+    </div>
+        </div>
+    
+        <div class="panel panel-info">
+          
+    <div class="note info">
+      <div class="note-title">Info</div>
+      <div class="note-body">No description found. Write a jsdoc comment such as /** Component description */.</div>
+    </div>
+        </div>
+    
+    
+        <div class="panel panel-stories">
+          
+          
+          
+          <div class="note ok">
+                <div class="row">
+                  <span class="ex-name">Imports</span>
+                </div>
+                <pre><code>import { ActiveWorkout, PlanEditor, PlanList } from '@mymusic/mf-workout';</code></pre>
+              </div>
+          
+          
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Plan List</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story01 = () =&gt; &lt;PlanListWrapper /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Active Workout</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story02 = () =&gt; &lt;ActiveWorkoutWrapper /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Plan Editor — Edit</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story03 = () =&gt; &lt;PlanEditorWrapper plan={SAMPLE_PLANS[0]} label=&quot;Edit existing plan&quot; /&gt;;</code></pre>
+              
+            </div>
+            <div class="note ok">
+              <div class="row">
+                <span class="ex-name">Plan Editor — New</span>
+                <span class="badge ok">story ok</span>
+              </div>
+              
+              
+              <pre><code>const Story04 = () =&gt; &lt;PlanEditorWrapper plan={null} label=&quot;New plan (blank)&quot; /&gt;;</code></pre>
+              
+            </div>
+        </div>
+    
+    
+  </div>
+</article></div>
+        </section>
+      </div>
+    
+    
+  </div>
+</main>
+</body>
+</html>  

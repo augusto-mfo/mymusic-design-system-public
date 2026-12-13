@@ -1,0 +1,45 @@
+{
+  "components": {
+    "audioplayer": {
+      "id": "audioplayer",
+      "name": "MusicPlayer",
+      "path": "../packages/mf-player/src/AudioPlayer.stories.jsx",
+      "import": "import { MusicPlayer } from '@mymusic/mf-player';",
+      "stories": {
+        "audioplayer--story-01": {
+          "id": "audioplayer--story-01",
+          "name": "With playlist",
+          "snippet": "const Story01 = () => (\n    <PlayerWrapper\n        label=\"3 sample tracks — track 1 loaded\"\n        initialTracks={SAMPLE_TRACKS}\n        initialIndex={0}\n    />\n);",
+          "template": [
+            "const Story01 = () => (\n    <PlayerWrapper\n        label=\"3 sample tracks — track 1 loaded\"\n        initialTracks={SAMPLE_TRACKS}\n        initialIndex={0}\n    />\n);"
+          ]
+        },
+        "audioplayer--story-02": {
+          "id": "audioplayer--story-02",
+          "name": "Empty playlist",
+          "snippet": "const Story02 = () => (\n    <PlayerWrapper\n        label=\"No tracks — all controls disabled\"\n        initialTracks={[]}\n    />\n);",
+          "template": [
+            "const Story02 = () => (\n    <PlayerWrapper\n        label=\"No tracks — all controls disabled\"\n        initialTracks={[]}\n    />\n);"
+          ]
+        },
+        "audioplayer--story-03": {
+          "id": "audioplayer--story-03",
+          "name": "Single track",
+          "snippet": "const Story03 = () => (\n    <PlayerWrapper\n        label=\"One track — Prev / Next disabled\"\n        initialTracks={[SAMPLE_TRACKS[0]]}\n        initialIndex={0}\n    />\n);",
+          "template": [
+            "const Story03 = () => (\n    <PlayerWrapper\n        label=\"One track — Prev / Next disabled\"\n        initialTracks={[SAMPLE_TRACKS[0]]}\n        initialIndex={0}\n    />\n);"
+          ]
+        },
+        "audioplayer--story-04": {
+          "id": "audioplayer--story-04",
+          "name": "Long track name",
+          "snippet": "const Story04 = () => (\n    <PlayerWrapper\n        label=\"Long name — marquee should scroll\"\n        initialTracks={[{\n            id: \"long\",\n            name: \"Handel – Water Music – Suite No.2 In D Major by Bath Festival Orchestra\",\n            url: \"samples/track-02.mp3\",\n        }]}\n        initialIndex={0}\n    />\n);",
+          "template": [
+            "const Story04 = () => (\n    <PlayerWrapper\n        label=\"Long name — marquee should scroll\"\n        initialTracks={[{\n            id: \"long\",\n            name: \"Handel – Water Music – Suite No.2 In D Major by Bath Festival Orchestra\",\n            url: \"samples/track-02.mp3\",\n        }]}\n        initialIndex={0}\n    />\n);"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

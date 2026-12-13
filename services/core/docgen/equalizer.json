@@ -1,0 +1,88 @@
+{
+  "components": {
+    "equalizer": {
+      "id": "equalizer",
+      "path": "../packages/mf-equalizer/src/Equalizer.stories.jsx",
+      "name": "Equalizer",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Equalizer",
+        "exportName": "default",
+        "filePath": "../packages/mf-equalizer/src/Equalizer.jsx",
+        "props": {
+          "gains": {
+            "name": "gains",
+            "required": true,
+            "type": {
+              "name": "any"
+            },
+            "description": "",
+            "defaultValue": null
+          },
+          "onGainChange": {
+            "name": "onGainChange",
+            "required": true,
+            "type": {
+              "name": "any"
+            },
+            "description": "",
+            "defaultValue": null
+          },
+          "onPreset": {
+            "name": "onPreset",
+            "required": true,
+            "type": {
+              "name": "any"
+            },
+            "description": "",
+            "defaultValue": null
+          }
+        }
+      },
+      "argTypes": {
+        "gains": {
+          "name": "gains",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "any"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            }
+          }
+        },
+        "onGainChange": {
+          "name": "onGainChange",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "any"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            }
+          }
+        },
+        "onPreset": {
+          "name": "onPreset",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "any"
+          },
+          "table": {
+            "type": {
+              "summary": "any"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "components": {
+    "equalizer": {
+      "id": "equalizer",
+      "name": "Equalizer",
+      "path": "../packages/mf-equalizer/src/Equalizer.stories.jsx",
+      "import": "import { Equalizer } from '@mymusic/mf-equalizer';",
+      "stories": {
+        "equalizer--story-01": {
+          "id": "equalizer--story-01",
+          "name": "All presets",
+          "snippet": "const Story01 = () => (\n    <div>\n        {EQ_PRESETS.map(preset => (\n            <EqWrapper\n                key={preset.id}\n                label={preset.label}\n                initialGains={preset.gains}\n            />\n        ))}\n    </div>\n);",
+          "template": [
+            "const Story01 = () => (\n    <div>\n        {EQ_PRESETS.map(preset => (\n            <EqWrapper\n                key={preset.id}\n                label={preset.label}\n                initialGains={preset.gains}\n            />\n        ))}\n    </div>\n);"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

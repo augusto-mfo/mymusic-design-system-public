@@ -1,0 +1,79 @@
+{
+  "v": 1,
+  "components": {
+    "design-system": {
+      "id": "design-system",
+      "name": "DesignSystem",
+      "docgen": {
+        "$ref": "../services/core/docgen/design-system.json#/components/design-system"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/design-system.json#/components/design-system"
+      }
+    },
+    "equalizer": {
+      "id": "equalizer",
+      "name": "Equalizer",
+      "docgen": {
+        "$ref": "../services/core/docgen/equalizer.json#/components/equalizer"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/equalizer.json#/components/equalizer"
+      }
+    },
+    "map": {
+      "id": "map",
+      "name": "Map",
+      "docgen": {
+        "$ref": "../services/core/docgen/map.json#/components/map"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/map.json#/components/map"
+      }
+    },
+    "audioplayer": {
+      "id": "audioplayer",
+      "name": "MusicPlayer",
+      "docgen": {
+        "$ref": "../services/core/docgen/audioplayer.json#/components/audioplayer"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/audioplayer.json#/components/audioplayer"
+      }
+    },
+    "playlist": {
+      "id": "playlist",
+      "name": "Playlist",
+      "docgen": {
+        "$ref": "../services/core/docgen/playlist.json#/components/playlist"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/playlist.json#/components/playlist"
+      }
+    },
+    "spectrumanalyzer": {
+      "id": "spectrumanalyzer",
+      "name": "SpectrumAnalyzer",
+      "docgen": {
+        "$ref": "../services/core/docgen/spectrumanalyzer.json#/components/spectrumanalyzer"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/spectrumanalyzer.json#/components/spectrumanalyzer"
+      }
+    },
+    "workout": {
+      "id": "workout",
+      "name": "Workout",
+      "docgen": {
+        "$ref": "../services/core/docgen/workout.json#/components/workout"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/workout.json#/components/workout"
+      }
+    }
+  },
+  "meta": {
+    "docgen": "react-component-meta",
+    "durationMs": 0
+  }
+}
